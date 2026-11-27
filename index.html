@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СТАРТ-ПРОФ Веб — САПР расчета трубопроводов на прочность и жесткость</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-app: #e2e8f0;
+            --bg-ribbon: #f8fafc;
+            --bg-panel: #ffffff;
+            --bg-subpanel: #f1f5f9;
+            --border-light: #cbd5e1;
+            --border-med: #94a3b8;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-blue: #0284c7;
+            --accent-blue-dark: #0369a1;
+            --accent-blue-bg: #e0f2fe;
+            --accent-green: #16a34a;
+            --accent-green-bg: #dcfce7;
+            --accent-red: #dc2626;
+            --accent-red-bg: #fee2e2;
+            --accent-amber: #d97706;
+            --accent-amber-bg: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-size: 12px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* TOP RIBBON / TOOLBAR */
+        .app-header {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .title-bar {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 5px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-logo {
+            background: #0284c7;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .ribbon-bar {
+            display: flex;
+            align-items: stretch;
+            padding: 4px 8px;
+            gap: 6px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .ribbon-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-light);
+            padding-right: 8px;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .ribbon-group:last-child {
+            border-right: none;
+        }
+
+        .ribbon-buttons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ribbon-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 5px 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 11px;
+            font-family: inherit;
+            transition: all 0.12s;
+            min-width: 54px;
+        }
+
+        .tool-btn:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+
+        .tool-btn.active {
+            background: var(--accent-blue-bg);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue-dark);
+            font-weight: 600;
+        }
+
+        .tool-btn i {
+            font-size: 14px;
+        }
+
+        .tool-btn-sm {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 7px;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 11px;
+            font-family: inherit;
+            transition: 0.12s;
+        }
+
+        .tool-btn-sm:hover {
+            background: #f1f5f9;
+            border-color: var(--border-med);
+        }
+
+        .tool-btn-sm.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border-color: var(--accent-blue-dark);
+            font-weight: 600;
+        }
+
+        .btn-solve-main {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border: 1px solid #075985;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 11px;
+            box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-solve-main:hover {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        /* MAIN WORKSPACE LAYOUT */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* LEFT TREE PANEL */
+        .left-sidebar {
+            width: 300px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .panel-header {
+            background: var(--bg-subpanel);
+            border-bottom: 1px solid var(--border-light);
+            padding: 6px 10px;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tree-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .branch-group {
+            margin-bottom: 8px;
+            border: 1px solid var(--border-light);
+            border-radius: 5px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .branch-header {
+            background: #f8fafc;
+            padding: 5px 8px;
+            font-weight: 600;
+            font-size: 11px;
+            color: #1e293b;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tree-item {
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            font-size: 11.5px;
+            transition: background 0.1s;
+        }
+
+        .tree-item:last-child {
+            border-bottom: none;
+        }
+
+        .tree-item:hover {
+            background: #f1f5f9;
+        }
+
+        .tree-item.selected {
+            background: var(--accent-blue-bg);
+            color: var(--accent-blue-dark);
+            font-weight: 600;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .tree-seg-item {
+            padding: 4px 8px 4px 18px;
+            background: #fafbfc;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .badge-anchor { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .badge-sliding { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+        .badge-guide { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+        .badge-spring { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        .badge-tee { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+        .badge-valve { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+
+        /* CENTER COLUMN (3D VIEWPORT + BOTTOM TABLES) */
+        .center-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .viewport-wrapper {
+            flex: 1;
+            position: relative;
+            background: #eef2f6;
+            overflow: hidden;
+            min-height: 260px;
+        }
+
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            outline: none;
+        }
+
+        /* Viewport Overlays */
+        .vp-overlay-top-left {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .vp-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-light);
+            border-radius: 5px;
+            padding: 4px 8px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .vp-overlay-top-right {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .vp-overlay-bottom-left {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .vp-overlay-bottom-right {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+
+        .stress-scale-bar {
+            height: 10px;
+            width: 200px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #2563eb 0%, #06b6d4 25%, #22c55e 50%, #eab308 75%, #ef4444 100%);
+            border: 1px solid #94a3b8;
+        }
+
+        .drag-hud {
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            z-index: 25;
+            display: none;
+            border: 1px solid #38bdf8;
+        }
+
+        .hover-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            border: 1px solid #0284c7;
+            border-radius: 5px;
+            padding: 6px 10px;
+            font-size: 11px;
+            z-index: 30;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            line-height: 1.45;
+        }
+
+        /* BOTTOM RESULTS PANEL */
+        .bottom-results {
+            height: 255px;
+            background: var(--bg-panel);
+            border-top: 2px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .results-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-subpanel);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 8px;
+            overflow-x: auto;
+        }
+
+        .tab-list {
+            display: flex;
+            gap: 2px;
+        }
+
+        .res-tab {
+            padding: 7px 12px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .res-tab:hover {
+            color: var(--text-main);
+            background: #e2e8f0;
+        }
+
+        .res-tab.active {
+            color: var(--accent-blue-dark);
+            border-bottom-color: var(--accent-blue);
+            background: #ffffff;
+            font-weight: 700;
+        }
+
+        .results-body {
+            flex: 1;
+            overflow: auto;
+            padding: 8px 10px;
+        }
+
+        /* Engineering Data Tables */
+        table.eng-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+        }
+
+        table.eng-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+            text-align: left;
+            padding: 5px 8px;
+            border: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        table.eng-table td {
+            padding: 4px 8px;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        table.eng-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        table.eng-table tr.row-selected td {
+            background: #e0f2fe;
+        }
+
+        .num-col {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-ok {
+            background: var(--accent-green-bg);
+            color: var(--accent-green);
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10.5px;
+            display: inline-block;
+        }
+
+        .status-fail {
+            background: var(--accent-red-bg);
+            color: var(--accent-red);
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10.5px;
+            display: inline-block;
+        }
+
+        /* RIGHT INSPECTOR PANEL */
+        .right-inspector {
+            width: 330px;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .inspector-section {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 11.5px;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-bottom: 7px;
+        }
+
+        .field-group label {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 4px 6px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 11.5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        select, input[type="text"] {
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+        }
+
+        .prop-readonly-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 5px 7px;
+        }
+
+        .prop-readonly-label {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .prop-readonly-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 11.5px;
+            color: #0f172a;
+        }
+
+        .action-btn-full {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-light);
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 11.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.12s;
+            margin-top: 4px;
+        }
+
+        .action-btn-full:hover {
+            background: #e2e8f0;
+        }
+
+        .action-btn-primary {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue-dark);
+        }
+
+        .action-btn-primary:hover {
+            background: var(--accent-blue-dark);
+        }
+
+        /* MODAL */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-window {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            width: 100%;
+            max-width: 780px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 14px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            body { height: auto; overflow-y: auto; }
+            .workspace { flex-direction: column; overflow: visible; }
+            .left-sidebar, .right-inspector { width: 100%; max-height: 360px; }
+            .viewport-wrapper { height: 420px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP APPLICATION HEADER & CAD RIBBON -->
+    <header class="app-header">
+        <div class="title-bar">
+            <div class="brand-box">
+                <span class="brand-logo">СТАРТ-ПРОФ</span>
+                <span style="font-weight: 600;">САПР расчета трубопроводов на прочность и жесткость (МКЭ)</span>
+                <span id="normative-title-badge" style="background:#334155; padding:2px 7px; border-radius:3px; font-size:11px; color:#38bdf8;">ГОСТ 32388-2013</span>
+            </div>
+            <div class="status-pill">
+                <span class="status-dot" id="solver-dot"></span>
+                <span id="solver-status-text">Расчет актуален</span>
+            </div>
+        </div>
+
+        <div class="ribbon-bar">
+            <!-- Group 1: File -->
+            <div class="ribbon-group">
+                <div class="ribbon-buttons">
+                    <button class="tool-btn" onclick="loadPreset('empty')" title="Создать пустой проект">
+                        <i class="fa-regular fa-file" style="color:#0284c7;"></i>
+                        <span>Новый</span>
+                    </button>
+                    <button class="tool-btn" onclick="triggerJsonOpen()" title="Открыть файл проекта (.json)">
+                        <i class="fa-regular fa-folder-open" style="color:#d97706;"></i>
+                        <span>Открыть</span>
+                    </button>
+                    <button class="tool-btn" onclick="saveProjectJson()" title="Сохранить проект в файл (.json)">
+                        <i class="fa-regular fa-floppy-disk" style="color:#16a34a;"></i>
+                        <span>Сохранить</span>
+                    </button>
+                    <button class="tool-btn" onclick="openReportModal()" title="Сформировать отчет по ГОСТ">
+                        <i class="fa-solid fa-file-lines" style="color:#475569;"></i>
+                        <span>Отчет .TXT</span>
+                    </button>
+                </div>
+                <div class="ribbon-label">Файл проекта</div>
+            </div>
+
+            <!-- Group 2: Presets -->
+            <div class="ribbon-group">
+                <div class="ribbon-buttons">
+                    <button class="tool-btn" onclick="loadPreset('u_loop')" title="П-образный компенсатор">
+                        <i class="fa-solid fa-u" style="color:#0284c7;"></i>
+                        <span>П-комп.</span>
+                    </button>
+                    <button class="tool-btn" onclick="loadPreset('l_bend')" title="Г-образный паропровод">
+                        <i class="fa-solid fa-l" style="color:#0284c7;"></i>
+                        <span>Г-участок</span>
+                    </button>
+                    <button class="tool-btn" onclick="loadPreset('tee_pump')" title="Обвязка с тройником и ответвлением">
+                        <i class="fa-solid fa-code-branch" style="color:#7e22ce;"></i>
+                        <span>Тройник</span>
+                    </button>
+                    <button class="tool-btn" onclick="loadPreset('rack_3d')" title="Пространственная эстакада">
+                        <i class="fa-solid fa-cubes" style="color:#0d9488;"></i>
+                        <span>Эстакада</span>
+                    </button>
+                </div>
+                <div class="ribbon-label">Типовые схемы</div>
+            </div>
+
+            <!-- Group 3: 3D Editing Tools -->
+            <div class="ribbon-group">
+                <div class="ribbon-buttons">
+                    <button class="tool-btn active" id="mode-select" onclick="setToolMode('select')" title="Выбор узлов и перемещение за стрелки X/Y/Z в 3D">
+                        <i class="fa-solid fa-arrows-up-down-left-right" style="color:#0284c7;"></i>
+                        <span>3D-редактор</span>
+                    </button>
+                    <button class="tool-btn" id="mode-split" onclick="setToolMode('split')" title="Кликните по любой трубе в 3D, чтобы разбить участок и поставить узел/опору">
+                        <i class="fa-solid fa-scissors" style="color:#d97706;"></i>
+                        <span>Разбить уч.</span>
+                    </button>
+                    <button class="tool-btn" id="mode-branch" onclick="setToolMode('branch')" title="Создать боковое ответвление (тройник) от выбранного узла">
+                        <i class="fa-solid fa-share-nodes" style="color:#7e22ce;"></i>
+                        <span>Ответвление</span>
+                    </button>
+                    <button class="tool-btn" onclick="deleteSelectedElement()" title="Удалить выбранный узел или ветку">
+                        <i class="fa-solid fa-trash-can" style="color:#dc2626;"></i>
+                        <span>Удалить</span>
+                    </button>
+                </div>
+                <div class="ribbon-label">Редактирование в 3D</div>
+            </div>
+
+            <!-- Group 4: View & Camera -->
+            <div class="ribbon-group">
+                <div class="ribbon-buttons">
+                    <button class="tool-btn active" id="vis-geometry" onclick="setVisMode('geometry')">
+                        <i class="fa-solid fa-cube" style="color:#475569;"></i>
+                        <span>Геометрия</span>
+                    </button>
+                    <button class="tool-btn" id="vis-stress" onclick="setVisMode('stress')">
+                        <i class="fa-solid fa-fire" style="color:#dc2626;"></i>
+                        <span>Напряжения</span>
+                    </button>
+                    <button class="tool-btn" id="vis-deformed" onclick="setVisMode('deformed')">
+                        <i class="fa-solid fa-wave-square" style="color:#16a34a;"></i>
+                        <span>Деформации</span>
+                    </button>
+                </div>
+                <div class="ribbon-label">Режим отображения</div>
+            </div>
+
+            <!-- Group 5: Solver & Normative -->
+            <div class="ribbon-group">
+                <div class="ribbon-buttons">
+                    <button class="btn-solve-main" onclick="runFEMSolver()">
+                        <i class="fa-solid fa-play"></i>
+                        <span>РАСЧЕТ МКЭ</span>
+                    </button>
+                </div>
+                <div class="ribbon-label">Вычислитель</div>
+            </div>
+        </div>
+        <input type="file" id="json-file-input" accept=".json" style="display:none;" onchange="handleJsonFileLoad(event)">
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+
+        <!-- LEFT PANEL: TREE OF BRANCHES, NODES & SUPPORTS -->
+        <aside class="left-sidebar">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-sitemap" style="color:#0284c7; margin-right:5px;"></i>Дерево ветвей и узлов</span>
+                <span id="tree-stats" class="mono" style="color:#0284c7;">8 узл.</span>
+            </div>
+            <div style="padding: 6px; background:#f8fafc; border-bottom:1px solid #cbd5e1; display:flex; gap:4px;">
+                <button class="tool-btn-sm" style="flex:1; justify-content:center;" onclick="appendNodeToActiveBranch()">
+                    <i class="fa-solid fa-plus" style="color:#0284c7;"></i> Узел в конец ветки
+                </button>
+                <button class="tool-btn-sm" onclick="openSplitModalForSelected()" title="Разбить выбранный участок по точному расстоянию">
+                    <i class="fa-solid fa-scissors" style="color:#d97706;"></i> Делить
+                </button>
+            </div>
+            <div class="tree-container" id="project-tree">
+                <!-- Populated dynamically -->
+            </div>
+        </aside>
+
+        <!-- CENTER COLUMN: 3D CAD VIEWPORT + BOTTOM ENGINEERING TABLES -->
+        <main class="center-column">
+            <div class="viewport-wrapper" id="viewport-container">
+                <canvas id="three-canvas"></canvas>
+
+                <!-- Dragging Real-Time HUD -->
+                <div class="drag-hud" id="drag-hud">
+                    Перемещение узла: <span class="mono" id="drag-hud-coords">X: 0.00 м, Y: 0.00 м, Z: 0.00 м</span>
+                </div>
+
+                <!-- Hover Tooltip -->
+                <div class="hover-tooltip" id="hover-tooltip"></div>
+
+                <!-- Top-Left Camera & Snap Controls -->
+                <div class="vp-overlay-top-left">
+                    <div class="vp-card">
+                        <span style="font-size:10.5px; color:#475569; font-weight:600;">Вид:</span>
+                        <button class="tool-btn-sm" onclick="setCameraPreset('iso')">Изометрия</button>
+                        <button class="tool-btn-sm" onclick="setCameraPreset('top')">Сверху (XZ)</button>
+                        <button class="tool-btn-sm" onclick="setCameraPreset('front')">Спереди (XY)</button>
+                        <button class="tool-btn-sm" onclick="setCameraPreset('side')">Сбоку (YZ)</button>
+                    </div>
+                    <div class="vp-card">
+                        <span style="font-size:10.5px; color:#475569; font-weight:600;"><i class="fa-solid fa-magnet" style="color:#0284c7;"></i> Шаг (Snap):</span>
+                        <select id="snap-step-select" style="padding:2px 4px; font-size:11px; width:auto;">
+                            <option value="0.05">0.05 м</option>
+                            <option value="0.1" selected>0.10 м</option>
+                            <option value="0.25">0.25 м</option>
+                            <option value="0.5">0.50 м</option>
+                            <option value="1.0">1.00 м</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Top-Right Toggles & Deformation Scale -->
+                <div class="vp-overlay-top-right">
+                    <div class="vp-card" style="font-size:11px;">
+                        <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                            <input type="checkbox" id="chk-labels" checked onchange="render3DScene()"> Номера узлов
+                        </label>
+                        <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                            <input type="checkbox" id="chk-supports" checked onchange="render3DScene()"> Опоры
+                        </label>
+                        <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                            <input type="checkbox" id="chk-grid" checked onchange="toggleGridHelper()"> Сетка
+                        </label>
+                    </div>
+
+                    <div class="vp-card" id="deform-scale-panel" style="display:none; flex-direction:column; align-items:stretch; width:190px;">
+                        <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; color:#15803d;">
+                            <span>Масштаб прогиба:</span>
+                            <span class="mono" id="deform-scale-label">25x</span>
+                        </div>
+                        <input type="range" min="1" max="150" value="25" oninput="updateDeformScale(this.value)">
+                    </div>
+                </div>
+
+                <!-- Bottom-Left Stress Legend & Support Key -->
+                <div class="vp-overlay-bottom-left">
+                    <div class="vp-card" id="stress-legend-card" style="display:none; flex-direction:column; align-items:stretch;">
+                        <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:600;">
+                            <span>Эквив. напряжения σ<sub>экв</sub> (МПа)</span>
+                            <span class="mono" id="legend-allow-txt">[σ]=131</span>
+                        </div>
+                        <div class="stress-scale-bar"></div>
+                        <div style="display:flex; justify-content:space-between; font-size:10px;" class="mono">
+                            <span>0.0</span>
+                            <span id="legend-mid-val">65.0</span>
+                            <span id="legend-max-val" style="color:#dc2626; font-weight:700;">130.0</span>
+                        </div>
+                    </div>
+
+                    <div class="vp-card" style="font-size:10.5px; color:#334155; flex-wrap:wrap;">
+                        <span><b style="color:#dc2626;">■</b> Анкер (ОСТ 36-146)</span>
+                        <span><b style="color:#0284c7;">●</b> Скользящая</span>
+                        <span><b style="color:#d97706;">◆</b> Направляющая</span>
+                        <span><b style="color:#16a34a;">⧖</b> Пружинная</span>
+                        <span style="color:#64748b;">| Клик по узлу: стрелки X/Y/Z</span>
+                    </div>
+                </div>
+
+                <!-- Bottom-Right Active Mode Hint -->
+                <div class="vp-overlay-bottom-right">
+                    <div class="vp-card" id="mode-hint-card" style="font-size:11px; color:#0369a1; font-weight:500;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="mode-hint-text">Кликните по узлу для перемещения стрелками X/Y/Z • ЛКМ: вращение • ПКМ: сдвиг</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM PANEL: CALCULATION RESULTS TABLES -->
+            <section class="bottom-results">
+                <div class="results-tabs">
+                    <div class="tab-list">
+                        <button class="res-tab active" id="tab-stresses" onclick="switchResultsTab('stresses')">
+                            <i class="fa-solid fa-gauge-high" style="color:#0284c7; margin-right:4px;"></i>Напряжения в трубах и деталях
+                        </button>
+                        <button class="res-tab" id="tab-reactions" onclick="switchResultsTab('reactions')">
+                            <i class="fa-solid fa-anchor" style="color:#dc2626; margin-right:4px;"></i>Нагрузки на опоры и штуцеры
+                        </button>
+                        <button class="res-tab" id="tab-displacements" onclick="switchResultsTab('displacements')">
+                            <i class="fa-solid fa-arrows-up-down-left-right" style="color:#16a34a; margin-right:4px;"></i>Перемещения узлов
+                        </button>
+                        <button class="res-tab" id="tab-normative" onclick="switchResultsTab('normative')">
+                            <i class="fa-solid fa-book" style="color:#7e22ce; margin-right:4px;"></i>Норматив и справочник ГОСТ/ОСТ
+                        </button>
+                    </div>
+                    <div id="overall-gost-status" style="padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700;" class="status-ok">
+                        УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО
+                    </div>
+                </div>
+                <div class="results-body" id="results-table-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+        </main>
+
+        <!-- RIGHT PANEL: PROPERTY INSPECTOR (NODE / SEGMENT / GLOBAL SETTINGS) -->
+        <aside class="right-inspector">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-sliders" style="color:#0284c7; margin-right:5px;"></i>Инспектор свойств</span>
+                <span id="inspector-target-label" style="color:#0284c7;">Узел №1</span>
+            </div>
+
+            <!-- Dynamic Inspector Content (Node or Segment properties) -->
+            <div id="dynamic-inspector-area">
+                <!-- Populated dynamically based on selection -->
+            </div>
+
+            <!-- Global Project & Normative Parameters -->
+            <div class="inspector-section" style="background:#f8fafc;">
+                <div class="section-title">
+                    <span><i class="fa-solid fa-industry" style="color:#475569; margin-right:4px;"></i>Общие параметры расчета</span>
+                </div>
+
+                <div class="field-group">
+                    <label>Наименование трубопровода</label>
+                    <input type="text" id="project-name" value="Паропровод острого пара (П-компенсатор)">
+                </div>
+
+                <div class="field-group">
+                    <label>Нормативный документ (Методика расчета)</label>
+                    <select id="normative-select" onchange="onNormativeChange()">
+                        <option value="gost32388">ГОСТ 32388-2013 (Технологические трубопроводы)</option>
+                        <option value="rd10249">РД 10-249-98 (Паропроводы и гор. вода)</option>
+                        <option value="sp36">СП 36.13330.2012 (Магистральные трубопроводы)</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Монтажная темп. T₀ (°C)</label>
+                        <input type="number" id="temp-ambient" value="20" step="5" onchange="runFEMSolver()">
+                    </div>
+                    <div class="field-group">
+                        <label>Прибавка на коррозию c (мм)</label>
+                        <input type="number" id="corrosion-allow" value="0.5" step="0.1" min="0" onchange="runFEMSolver()">
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:5px; font-size:11px; margin-top:4px;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="chk-gravity" checked onchange="runFEMSolver()">
+                        <span>Учитывать собственный вес трубы, изоляции и среды</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="chk-karman" checked onchange="runFEMSolver()">
+                        <span>Коэф. податливости и интенсификации Кармана</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="chk-friction" checked onchange="runFEMSolver()">
+                        <span>Учитывать трение на скользящих опорах (μ=0.3)</span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- SPLIT SEGMENT MODAL -->
+    <div class="modal-backdrop" id="split-modal">
+        <div class="modal-window" style="max-width:420px;">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-scissors" style="color:#d97706; margin-right:6px;"></i>Разделение участка (Вставка узла)</span>
+                <button class="tool-btn-sm" onclick="closeSplitModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom:10px; color:#475569; line-height:1.4;" id="split-modal-desc">
+                    Укажите расстояние от начального узла участка для вставки нового промежуточного узла (например, для установки опоры по ОСТ 36-146-88):
+                </p>
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Расстояние от начала L₁ (м)</label>
+                        <input type="number" id="split-dist-m" step="0.1" min="0.05" oninput="syncSplitFromMeters()">
+                    </div>
+                    <div class="field-group">
+                        <label>Доля длины участка (%)</label>
+                        <input type="number" id="split-dist-pct" step="5" min="1" max="99" value="50" oninput="syncSplitFromPercent()">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Сразу назначить опору в новом узле (ОСТ / ГОСТ)</label>
+                    <select id="split-support-select">
+                        <option value="none">Без опоры (свободный узел)</option>
+                        <option value="sliding" selected>Скользящая опора — ОСТ 36-146-88 тип КХ/ТП</option>
+                        <option value="guide">Направляющая опора — ОСТ 36-146-88</option>
+                        <option value="spring">Пружинная подвеска — ОСТ 108.764.01</option>
+                        <option value="anchor">Мертвая опора — Серия 4.903-10 вып. 4</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                    <button class="tool-btn-sm" onclick="closeSplitModal()">Отмена</button>
+                    <button class="tool-btn-sm active" onclick="confirmSplitSegment()">Разбить участок</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD BRANCH (TEE) MODAL -->
+    <div class="modal-backdrop" id="branch-modal">
+        <div class="modal-window" style="max-width:420px;">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-code-branch" style="color:#7e22ce; margin-right:6px;"></i>Создание ответвления (Тройник ГОСТ 17376)</span>
+                <button class="tool-btn-sm" onclick="closeBranchModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom:10px; color:#475569;" id="branch-modal-desc">
+                    Ответвление от узла №1. Задайте приращение координат (ΔX, ΔY, ΔZ) для первого участка новой ветки:
+                </p>
+                <div class="form-grid-3">
+                    <div class="field-group">
+                        <label>ΔX (м)</label>
+                        <input type="number" id="branch-dx" value="0" step="0.5">
+                    </div>
+                    <div class="field-group">
+                        <label>ΔY верт (м)</label>
+                        <input type="number" id="branch-dy" value="1.5" step="0.5">
+                    </div>
+                    <div class="field-group">
+                        <label>ΔZ (м)</label>
+                        <input type="number" id="branch-dz" value="0" step="0.5">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Сортамент трубы ответвления (ГОСТ)</label>
+                    <select id="branch-pipe-select"></select>
+                </div>
+                <div class="field-group">
+                    <label>Опора на конце ответвления</label>
+                    <select id="branch-end-support">
+                        <option value="anchor" selected>Мертвая опора / Штуцер (Анкер)</option>
+                        <option value="spring">Пружинная подвеска (ОСТ 108.764.01)</option>
+                        <option value="none">Свободный конец (Заглушка ГОСТ 17379)</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                    <button class="tool-btn-sm" onclick="closeBranchModal()">Отмена</button>
+                    <button class="tool-btn-sm active" onclick="confirmAddBranch()">Создать ветку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORT MODAL -->
+    <div class="modal-backdrop" id="report-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-file-contract" style="color:#0284c7; margin-right:6px;"></i>Расчетно-пояснительная записка (СТАРТ-ПРОФ)</span>
+                <div style="display:flex; gap:6px;">
+                    <button class="tool-btn-sm active" onclick="downloadReportTxt()"><i class="fa-solid fa-download"></i> Скачать .TXT</button>
+                    <button class="tool-btn-sm" onclick="closeReportModal()">Закрыть</button>
+                </div>
+            </div>
+            <div class="modal-body" style="background:#f8fafc;">
+                <pre id="report-pre" class="mono" style="font-size:11.5px; line-height:1.45; white-space:pre-wrap; color:#0f172a;"></pre>
+            </div>
+        </div>
+    </div>
+
+<script>
+/**
+ * ============================================================================
+ * СТАРТ-ПРОФ ВЕБ — ПОЛНОФУНКЦИОНАЛЬНЫЙ САПР ТРУБОПРОВОДОВ (МКЭ + 3D-РЕДАКТОР)
+ * ============================================================================
+ */
+
+// 1. СПРАВОЧНИК СОРТАМЕНТА СТАЛЬНЫХ ТРУБ (ГОСТ 8732-78 / ГОСТ 10704-91 / ГОСТ 9941-81)
+const PIPE_CATALOG = [
+    { id: '57x3.5',  dn: 50,  Do: 57,  t: 3.5, std: 'ГОСТ 8732-78',  label: 'Ду50 — Ø57×3.5 мм (ГОСТ 8732-78)' },
+    { id: '76x3.5',  dn: 65,  Do: 76,  t: 3.5, std: 'ГОСТ 8732-78',  label: 'Ду65 — Ø76×3.5 мм (ГОСТ 8732-78)' },
+    { id: '89x4.0',  dn: 80,  Do: 89,  t: 4.0, std: 'ГОСТ 8732-78',  label: 'Ду80 — Ø89×4.0 мм (ГОСТ 8732-78)' },
+    { id: '108x4.0', dn: 100, Do: 108, t: 4.0, std: 'ГОСТ 8732-78',  label: 'Ду100 — Ø108×4.0 мм (ГОСТ 8732-78)' },
+    { id: '133x4.5', dn: 125, Do: 133, t: 4.5, std: 'ГОСТ 8732-78',  label: 'Ду125 — Ø133×4.5 мм (ГОСТ 8732-78)' },
+    { id: '159x4.5', dn: 150, Do: 159, t: 4.5, std: 'ГОСТ 8732-78',  label: 'Ду150 — Ø159×4.5 мм (ГОСТ 8732-78)' },
+    { id: '219x6.0', dn: 200, Do: 219, t: 6.0, std: 'ГОСТ 8732-78',  label: 'Ду200 — Ø219×6.0 мм (ГОСТ 8732-78)' },
+    { id: '273x7.0', dn: 250, Do: 273, t: 7.0, std: 'ГОСТ 10704-91', label: 'Ду250 — Ø273×7.0 мм (ГОСТ 10704-91)' },
+    { id: '325x8.0', dn: 300, Do: 325, t: 8.0, std: 'ГОСТ 10704-91', label: 'Ду300 — Ø325×8.0 мм (ГОСТ 10704-91)' },
+    { id: '426x9.0', dn: 400, Do: 426, t: 9.0, std: 'ГОСТ 10704-91', label: 'Ду400 — Ø426×9.0 мм (ГОСТ 10704-91)' },
+    { id: '530x10',  dn: 500, Do: 530, t: 10.0,std: 'ГОСТ 10704-91', label: 'Ду500 — Ø530×10.0 мм (ГОСТ 10704-91)' }
+];
+
+// 2. БАЗА МАРОК СТАЛЕЙ (Т [°C], E [ГПа], alpha [10^-6 1/°C], [sigma] базовое [МПа])
+const MATERIALS_DB = {
+    'steel20': {
+        name: 'Сталь 20 (ГОСТ 1050)',
+        rho: 7850,
+        poisson: 0.3,
+        table: [
+            [20,  206, 11.5, 147],
+            [100, 201, 12.0, 142],
+            [200, 195, 12.5, 135],
+            [250, 192, 12.8, 131],
+            [300, 187, 13.1, 124],
+            [350, 182, 13.4, 113],
+            [400, 175, 13.7, 98]
+        ]
+    },
+    '09g2s': {
+        name: '09Г2С (ГОСТ 19281)',
+        rho: 7850,
+        poisson: 0.3,
+        table: [
+            [20,  208, 11.6, 175],
+            [100, 203, 12.1, 168],
+            [200, 197, 12.6, 159],
+            [250, 194, 12.9, 153],
+            [300, 189, 13.2, 145],
+            [350, 184, 13.5, 135],
+            [400, 178, 13.8, 120]
+        ]
+    },
+    '12x18n10t': {
+        name: '12Х18Н10Т (ГОСТ 5632)',
+        rho: 7900,
+        poisson: 0.3,
+        table: [
+            [20,  198, 16.4, 178],
+            [100, 193, 16.8, 162],
+            [200, 186, 17.2, 148],
+            [250, 182, 17.5, 142],
+            [300, 178, 17.7, 137],
+            [400, 170, 18.1, 129],
+            [500, 161, 18.5, 121]
+        ]
+    },
+    '15x5m': {
+        name: '15Х5М (ГОСТ 20072)',
+        rho: 7820,
+        poisson: 0.3,
+        table: [
+            [20,  212, 11.2, 165],
+            [100, 207, 11.6, 158],
+            [200, 200, 12.1, 150],
+            [300, 193, 12.5, 142],
+            [400, 184, 12.9, 132],
+            [500, 173, 13.3, 108]
+        ]
+    }
+};
+
+// 3. ТИПЫ ОПОР ПО ОСТ / ГОСТ / СЕРИЯМ
+const SUPPORT_STANDARDS = {
+    'none': {
+        label: 'Без опоры (Свободный узел)',
+        short: '—',
+        std: 'Свободный узел',
+        badgeClass: '',
+        desc: 'Все 6 степеней свободы свободны.'
+    },
+    'anchor': {
+        label: 'Мертвая опора — Серия 4.903-10 вып. 4 / ОСТ 36-146-88',
+        short: 'Мертвая (Анкер)',
+        std: 'Серия 4.903-10 вып. 4',
+        badgeClass: 'badge-anchor',
+        desc: 'Полное жесткое защемление: запрет Ux, Uy, Uz и поворотов Rx, Ry, Rz.'
+    },
+    'sliding': {
+        label: 'Скользящая опора — ОСТ 36-146-88 тип КХ/ТП',
+        short: 'Скользящая (ОСТ)',
+        std: 'ОСТ 36-146-88 КХ/ТП',
+        badgeClass: 'badge-sliding',
+        desc: 'Запрет вертикального смещения вниз (Uy), свобода вдоль и поперек трассы с учетом трения.'
+    },
+    'guide': {
+        label: 'Направляющая хомутовая — ОСТ 36-146-88 / Серия 4.903-10 вып. 5',
+        short: 'Направляющая',
+        std: 'ОСТ 36-146-88 (Напр.)',
+        badgeClass: 'badge-guide',
+        desc: 'Запрет вертикального (Uy) и бокового поперечного (Uz) смещений; свободное осевое скольжение.'
+    },
+    'spring': {
+        label: 'Пружинная подвеска/опора — ОСТ 108.764.01 / ОСТ 24.125.109',
+        short: 'Пружинная (ОСТ)',
+        std: 'ОСТ 108.764.01',
+        badgeClass: 'badge-spring',
+        desc: 'Упругая вертикальная связь с заданной жесткостью пружины (кН/м).'
+    },
+    'rod': {
+        label: 'Жесткая подвеска (тяга) — ОСТ 34-10-723',
+        short: 'Жесткая тяга',
+        std: 'ОСТ 34-10-723',
+        badgeClass: 'badge-sliding',
+        desc: 'Запрет вертикального перемещения Uy, свободные повороты и горизонтальные сдвиги.'
+    },
+    'nozzle': {
+        label: 'Штуцер аппарата / насоса (Упруго-податливый)',
+        short: 'Штуцер оборуд.',
+        std: 'ГОСТ 32388 Прил. Ж',
+        badgeClass: 'badge-anchor',
+        desc: 'Учет допускаемых нагрузок на патрубки центробежных насосов и аппаратов.'
+    }
+};
+
+// 4. ДЕТАЛИ УЗЛОВ ПО ГОСТ
+const NODE_FITTINGS = {
+    'auto':    { label: 'Автоматически (Отвод R=1.5DN / Тройник)', factor: 1.0 },
+    'bend15':  { label: 'Отвод крутоизогнутый R=1.5DN (ГОСТ 17375-2001)', rMult: 1.5 },
+    'bend10':  { label: 'Отвод крутоизогнутый R=1.0DN (ГОСТ 30753-2001)', rMult: 1.0 },
+    'bend30':  { label: 'Отвод гнутый R=3.0DN (ГОСТ 24950-81)', rMult: 3.0 },
+    'tee_st':  { label: 'Тройник штампованный (ГОСТ 17376-2001)', isTee: true },
+    'tee_w':   { label: 'Тройник сварной с накладкой (ОСТ 34-10-762)', isTee: true },
+    'valve':   { label: 'Задвижка клиновая / Арматура (масса + жесткость)', isValve: true },
+    'cap':     { label: 'Заглушка эллиптическая (ГОСТ 17379-2001)', isCap: true }
+};
+
+// 5. НОРМАТИВНЫЕ ДОКУМЕНТЫ
+const NORMATIVES = {
+    'gost32388': {
+        name: 'ГОСТ 32388-2013',
+        fullName: 'ГОСТ 32388-2013 «Трубопроводы технологические. Нормы и методы расчета на прочность, вибрацию и сейсмические воздействия»',
+        allowMult: 1.0,
+        rangeMult: 1.15,
+        desc: 'Основной стандарт для технологических трубопроводов нефтеперерабатывающей, химической и газовой промышленности.'
+    },
+    'rd10249': {
+        name: 'РД 10-249-98',
+        fullName: 'РД 10-249-98 «Нормы расчета на прочность стационарных котлов и трубопроводов пара и горячей воды»',
+        allowMult: 0.95,
+        rangeMult: 1.10,
+        desc: 'Применяется для паропроводов и трубопроводов горячей воды ТЭС и котельных.'
+    },
+    'sp36': {
+        name: 'СП 36.13330.2012',
+        fullName: 'СП 36.13330.2012 «Магистральные трубопроводы» (Актуализированная редакция СНиП 2.05.06-85*)',
+        allowMult: 1.08,
+        rangeMult: 1.25,
+        desc: 'Расчет линейной части и обвязки магистральных газо- и нефтепроводов.'
+    }
+};
+
+// ============================================================================
+// ГЛОБАЛЬНОЕ СОСТОЯНИЕ МОДЕЛИ (ГРАФ: УЗЛЫ + УЧАСТКИ С ВЕТКАМИ)
+// ============================================================================
+let model = {
+    nodes: [],     // { id, x, y, z, support, springK, fitting, branchName }
+    segments: []   // { id, n1, n2, branch, pipeId, matKey, temp, pressure, fluidRho, insulThick, insulRho, weldPhi }
+};
+
+let uiState = {
+    toolMode: 'select',      // 'select' | 'split' | 'branch'
+    visMode: 'geometry',     // 'geometry' | 'stress' | 'deformed'
+    activeTab: 'stresses',   // 'stresses' | 'reactions' | 'displacements' | 'normative'
+    selectedType: 'node',    // 'node' | 'segment'
+    selectedId: 1,
+    deformScale: 25,
+    splitTargetSegId: null,
+    results: null
+};
+
+// ============================================================================
+// ИНИЦИАЛИЗАЦИЯ И ПРЕСЕТЫ СХЕМ
+// ============================================================================
+function loadPreset(key) {
+    if (key === 'u_loop') {
+        document.getElementById('project-name').value = 'Паропровод острого пара (П-компенсатор)';
+        model.nodes = [
+            { id: 1, x: -7.0, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 2, x: -3.5, y: 0.0, z: 0.0, support: 'sliding', springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 3, x: -1.5, y: 0.0, z: 0.0, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 4, x: -1.5, y: 0.0, z: 3.0, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 5, x:  1.5, y: 0.0, z: 3.0, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 6, x:  1.5, y: 0.0, z: 0.0, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 7, x:  3.5, y: 0.0, z: 0.0, support: 'sliding', springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Магистраль)' },
+            { id: 8, x:  7.0, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Магистраль)' }
+        ];
+        model.segments = [];
+        for (let i = 0; i < model.nodes.length - 1; i++) {
+            model.segments.push(createDefaultSegment(i + 1, model.nodes[i].id, model.nodes[i + 1].id, 'Ветка 1 (Магистраль)', '219x6.0', 'steel20', 250, 1.6, 12));
+        }
+    } else if (key === 'tee_pump') {
+        document.getElementById('project-name').value = 'Коллектор с тройником и ответвлением на насос';
+        model.nodes = [
+            { id: 1, x: -6.0, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
+            { id: 2, x: -2.0, y: 0.0, z: 0.0, support: 'sliding', springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
+            { id: 3, x:  1.0, y: 0.0, z: 0.0, support: 'none',    springK: 50, fitting: 'tee_st', branchName: 'Ветка 1 (Коллектор)' },
+            { id: 4, x:  4.5, y: 0.0, z: 0.0, support: 'guide',   springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
+            { id: 5, x:  7.5, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
+            // Ветка 2 — ответвление от узла 3 (тройник)
+            { id: 6, x:  1.0, y: 0.0, z: 2.5, support: 'spring',  springK: 45, fitting: 'bend15', branchName: 'Ветка 2 (Ответвление)' },
+            { id: 7, x:  1.0, y: -1.5,z: 2.5, support: 'valve',   springK: 45, fitting: 'valve',  branchName: 'Ветка 2 (Ответвление)' },
+            { id: 8, x:  1.0, y: -1.5,z: 4.5, support: 'nozzle',  springK: 45, fitting: 'auto',   branchName: 'Ветка 2 (Ответвление)' }
+        ];
+        model.nodes[6].support = 'none';
+        model.segments = [
+            createDefaultSegment(1, 1, 2, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(2, 2, 3, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(3, 3, 4, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(4, 4, 5, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(5, 3, 6, 'Ветка 2 (Ответвление)', '159x4.5', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(6, 6, 7, 'Ветка 2 (Ответвление)', '159x4.5', '09g2s', 180, 1.6, 950),
+            createDefaultSegment(7, 7, 8, 'Ветка 2 (Ответвление)', '159x4.5', '09g2s', 180, 1.6, 950)
+        ];
+    } else if (key === 'l_bend') {
+        document.getElementById('project-name').value = 'Теплосеть Г-образный компенсатор';
+        model.nodes = [
+            { id: 1, x: -5.0, y: 0.0, z: -2.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Основная)' },
+            { id: 2, x: -1.0, y: 0.0, z: -2.0, support: 'sliding', springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Основная)' },
+            { id: 3, x:  2.5, y: 0.0, z: -2.0, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Основная)' },
+            { id: 4, x:  2.5, y: 0.0, z:  2.0, support: 'sliding', springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Основная)' },
+            { id: 5, x:  2.5, y: 0.0, z:  5.5, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Основная)' }
+        ];
+        model.segments = [];
+        for (let i = 0; i < model.nodes.length - 1; i++) {
+            model.segments.push(createDefaultSegment(i + 1, model.nodes[i].id, model.nodes[i + 1].id, 'Ветка 1 (Основная)', '273x7.0', 'steel20', 150, 1.2, 980));
+        }
+    } else if (key === 'rack_3d') {
+        document.getElementById('project-name').value = 'Пространственная эстакада высокого давления';
+        model.nodes = [
+            { id: 1, x: -5.0, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Эстакада)' },
+            { id: 2, x: -1.5, y: 0.0, z: 0.0, support: 'sliding', springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Эстакада)' },
+            { id: 3, x: -1.5, y: 3.0, z: 0.0, support: 'spring',  springK: 40, fitting: 'bend15', branchName: 'Ветка 1 (Эстакада)' },
+            { id: 4, x:  2.5, y: 3.0, z: 0.0, support: 'guide',   springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Эстакада)' },
+            { id: 5, x:  2.5, y: 3.0, z: 3.5, support: 'none',    springK: 50, fitting: 'bend15', branchName: 'Ветка 1 (Эстакада)' },
+            { id: 6, x:  2.5, y: 0.5, z: 3.5, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Эстакада)' }
+        ];
+        model.segments = [];
+        for (let i = 0; i < model.nodes.length - 1; i++) {
+            model.segments.push(createDefaultSegment(i + 1, model.nodes[i].id, model.nodes[i + 1].id, 'Ветка 1 (Эстакада)', '159x4.5', '12x18n10t', 340, 2.5, 820));
+        }
+    } else if (key === 'empty') {
+        document.getElementById('project-name').value = 'Новый проект трубопровода';
+        model.nodes = [
+            { id: 1, x: -2.0, y: 0.0, z: 0.0, support: 'anchor', springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Основная)' },
+            { id: 2, x:  2.0, y: 0.0, z: 0.0, support: 'anchor', springK: 50, fitting: 'auto', branchName: 'Ветка 1 (Основная)' }
+        ];
+        model.segments = [
+            createDefaultSegment(1, 1, 2, 'Ветка 1 (Основная)', '219x6.0', 'steel20', 200, 1.6, 12)
+        ];
+    }
+
+    uiState.selectedType = 'node';
+    uiState.selectedId = model.nodes[0].id;
+    refreshAllUI();
+    runFEMSolver();
+    setCameraPreset('iso');
+}
+
+function createDefaultSegment(id, n1, n2, branch, pipeId, matKey, temp, pressure, fluidRho) {
+    return {
+        id, n1, n2, branch,
+        pipeId: pipeId || '219x6.0',
+        matKey: matKey || 'steel20',
+        temp: temp !== undefined ? temp : 200,
+        pressure: pressure !== undefined ? pressure : 1.6,
+        fluidRho: fluidRho !== undefined ? fluidRho : 12,
+        insulThick: 50,   // мм
+        insulRho: 120,    // кг/м³
+        weldPhi: 0.9
+    };
+}
+
+// ============================================================================
+// СОХРАНЕНИЕ И ЗАГРУЗКА ПРОЕКТА (.JSON)
+// ============================================================================
+function saveProjectJson() {
+    const payload = {
+        software: 'START-PROF-WEB',
+        version: '5.0',
+        projectName: document.getElementById('project-name').value,
+        normative: document.getElementById('normative-select').value,
+        tempAmbient: parseFloat(document.getElementById('temp-ambient').value) || 20,
+        corrosion: parseFloat(document.getElementById('corrosion-allow').value) || 0,
+        model: model
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${payload.projectName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function triggerJsonOpen() {
+    document.getElementById('json-file-input').click();
+}
+
+function handleJsonFileLoad(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        try {
+            const data = JSON.parse(evt.target.result);
+            if (data.model && Array.isArray(data.model.nodes) && Array.isArray(data.model.segments)) {
+                model = data.model;
+                if (data.projectName) document.getElementById('project-name').value = data.projectName;
+                if (data.normative) document.getElementById('normative-select').value = data.normative;
+                if (data.tempAmbient !== undefined) document.getElementById('temp-ambient').value = data.tempAmbient;
+                if (data.corrosion !== undefined) document.getElementById('corrosion-allow').value = data.corrosion;
+                uiState.selectedType = 'node';
+                uiState.selectedId = model.nodes[0]?.id || 1;
+                refreshAllUI();
+                runFEMSolver();
+                setCameraPreset('iso');
+            }
+        } catch (err) {
+            console.error('Ошибка чтения JSON файла проекта:', err);
+        }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+}
+
+// ============================================================================
+// ТОПОЛОГИЧЕСКИЕ ОПЕРАЦИИ: РАЗБИЕНИЕ УЧАСТКА, ОТВЕТВЛЕНИЕ, УДАЛЕНИЕ
+// ============================================================================
+function getNextNodeId() {
+    return model.nodes.reduce((m, n) => Math.max(m, n.id), 0) + 1;
+}
+
+function getNextSegmentId() {
+    return model.segments.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+}
+
+function getNodeById(id) {
+    return model.nodes.find(n => n.id === id);
+}
+
+function getSegmentById(id) {
+    return model.segments.find(s => s.id === id);
+}
+
+function getNodeDegree(nodeId) {
+    return model.segments.filter(s => s.n1 === nodeId || s.n2 === nodeId).length;
+}
+
+// Разбиение участка на два с вставкой промежуточного узла (для опор или ответвлений)
+function splitSegmentAtRatio(segId, ratio, supportType = 'none') {
+    const segIdx = model.segments.findIndex(s => s.id === segId);
+    if (segIdx === -1) return null;
+
+    const seg = model.segments[segIdx];
+    const n1 = getNodeById(seg.n1);
+    const n2 = getNodeById(seg.n2);
+    if (!n1 || !n2) return null;
+
+    const r = Math.max(0.02, Math.min(0.98, ratio));
+    const newNodeId = getNextNodeId();
+    const newNode = {
+        id: newNodeId,
+        x: +(n1.x + (n2.x - n1.x) * r).toFixed(3),
+        y: +(n1.y + (n2.y - n1.y) * r).toFixed(3),
+        z: +(n1.z + (n2.z - n1.z) * r).toFixed(3),
+        support: supportType,
+        springK: 50,
+        fitting: 'auto',
+        branchName: seg.branch
+    };
+
+    // Вставляем узел в массив рядом с n1
+    const n1Idx = model.nodes.findIndex(n => n.id === n1.id);
+    model.nodes.splice(n1Idx + 1, 0, newNode);
+
+    // Заменяем исходный участок на два: (n1 -> newNode) и (newNode -> n2)
+    const seg1 = { ...seg, id: seg.id, n1: n1.id, n2: newNodeId };
+    const seg2 = { ...seg, id: getNextSegmentId(), n1: newNodeId, n2: n2.id };
+    model.segments.splice(segIdx, 1, seg1, seg2);
+
+    uiState.selectedType = 'node';
+    uiState.selectedId = newNodeId;
+    uiState.toolMode = 'select';
+    updateToolButtonsUI();
+    refreshAllUI();
+    runFEMSolver();
+    return newNode;
+}
+
+function openSplitModalForSelected() {
+    let seg = null;
+    if (uiState.selectedType === 'segment') {
+        seg = getSegmentById(uiState.selectedId);
+    } else if (uiState.selectedType === 'node') {
+        seg = model.segments.find(s => s.n1 === uiState.selectedId || s.n2 === uiState.selectedId);
+    }
+    if (!seg && model.segments.length > 0) seg = model.segments[0];
+    if (!seg) return;
+
+    uiState.splitTargetSegId = seg.id;
+    const n1 = getNodeById(seg.n1), n2 = getNodeById(seg.n2);
+    const L = Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z);
+
+    document.getElementById('split-modal-desc').textContent =
+        `Участок ${seg.id} (Узел ${seg.n1} → Узел ${seg.n2}), полная длина L = ${L.toFixed(2)} м.`;
+    document.getElementById('split-dist-pct').value = 50;
+    document.getElementById('split-dist-m').value = (L * 0.5).toFixed(2);
+    document.getElementById('split-modal').style.display = 'flex';
+}
+
+function syncSplitFromMeters() {
+    const seg = getSegmentById(uiState.splitTargetSegId);
+    if (!seg) return;
+    const n1 = getNodeById(seg.n1), n2 = getNodeById(seg.n2);
+    const L = Math.max(0.01, Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z));
+    const m = parseFloat(document.getElementById('split-dist-m').value) || 0;
+    document.getElementById('split-dist-pct').value = Math.max(1, Math.min(99, (m / L) * 100)).toFixed(1);
+}
+
+function syncSplitFromPercent() {
+    const seg = getSegmentById(uiState.splitTargetSegId);
+    if (!seg) return;
+    const n1 = getNodeById(seg.n1), n2 = getNodeById(seg.n2);
+    const L = Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z);
+    const pct = parseFloat(document.getElementById('split-dist-pct').value) || 50;
+    document.getElementById('split-dist-m').value = (L * (pct / 100)).toFixed(2);
+}
+
+function closeSplitModal() {
+    document.getElementById('split-modal').style.display = 'none';
+}
+
+function confirmSplitSegment() {
+    const pct = parseFloat(document.getElementById('split-dist-pct').value) || 50;
+    const sup = document.getElementById('split-support-select').value;
+    splitSegmentAtRatio(uiState.splitTargetSegId, pct / 100.0, sup);
+    closeSplitModal();
+}
+
+// Добавление нового узла в конец активной ветки
+function appendNodeToActiveBranch() {
+    let baseNode = uiState.selectedType === 'node' ? getNodeById(uiState.selectedId) : model.nodes[model.nodes.length - 1];
+    if (!baseNode) baseNode = model.nodes[model.nodes.length - 1];
+
+    // Находим направление предыдущего участка для естественного продолжения
+    const incSeg = model.segments.find(s => s.n2 === baseNode.id) || model.segments[model.segments.length - 1];
+    let dx = 2.0, dy = 0.0, dz = 0.0;
+    if (incSeg) {
+        const p1 = getNodeById(incSeg.n1), p2 = getNodeById(incSeg.n2);
+        const len = Math.hypot(p2.x - p1.x, p2.y - p1.y, p2.z - p1.z);
+        if (len > 0.01) {
+            dx = +(((p2.x - p1.x) / len) * 2.0).toFixed(2);
+            dy = +(((p2.y - p1.y) / len) * 2.0).toFixed(2);
+            dz = +(((p2.z - p1.z) / len) * 2.0).toFixed(2);
+        }
+    }
+
+    const newNode = {
+        id: getNextNodeId(),
+        x: +(baseNode.x + dx).toFixed(3),
+        y: +(baseNode.y + dy).toFixed(3),
+        z: +(baseNode.z + dz).toFixed(3),
+        support: 'none',
+        springK: 50,
+        fitting: 'auto',
+        branchName: baseNode.branchName || 'Ветка 1'
+    };
+    model.nodes.push(newNode);
+
+    const templateSeg = incSeg || createDefaultSegment(1, 1, 2, newNode.branchName);
+    model.segments.push({
+        ...templateSeg,
+        id: getNextSegmentId(),
+        n1: baseNode.id,
+        n2: newNode.id,
+        branch: newNode.branchName
+    });
+
+    uiState.selectedType = 'node';
+    uiState.selectedId = newNode.id;
+    refreshAllUI();
+    runFEMSolver();
+}
+
+// Создание бокового ответвления (тройника) от выбранного узла
+function openBranchModal() {
+    let baseNode = uiState.selectedType === 'node' ? getNodeById(uiState.selectedId) : null;
+    if (!baseNode) {
+        const seg = getSegmentById(uiState.selectedId);
+        baseNode = seg ? getNodeById(seg.n2) : model.nodes[Math.floor(model.nodes.length / 2)];
+    }
+    uiState.selectedType = 'node';
+    uiState.selectedId = baseNode.id;
+
+    document.getElementById('branch-modal-desc').textContent =
+        `Создание ответвления (тройника) от Узла №${baseNode.id} (${baseNode.x}, ${baseNode.y}, ${baseNode.z} м):`;
+    document.getElementById('branch-modal').style.display = 'flex';
+}
+
+function closeBranchModal() {
+    document.getElementById('branch-modal').style.display = 'none';
+}
+
+function confirmAddBranch() {
+    const baseNode = getNodeById(uiState.selectedId);
+    if (!baseNode) return;
+
+    const dx = parseFloat(document.getElementById('branch-dx').value) || 0;
+    const dy = parseFloat(document.getElementById('branch-dy').value) || 0;
+    const dz = parseFloat(document.getElementById('branch-dz').value) || 0;
+    if (Math.hypot(dx, dy, dz) < 0.05) return;
+
+    const pipeId = document.getElementById('branch-pipe-select').value;
+    const endSup = document.getElementById('branch-end-support').value;
+
+    // Помечаем узел врезки как тройник
+    baseNode.fitting = 'tee_st';
+
+    const existingBranches = new Set(model.nodes.map(n => n.branchName));
+    const branchName = `Ветка ${existingBranches.size + 1} (Ответвл. от Уз.${baseNode.id})`;
+
+    const newNode = {
+        id: getNextNodeId(),
+        x: +(baseNode.x + dx).toFixed(3),
+        y: +(baseNode.y + dy).toFixed(3),
+        z: +(baseNode.z + dz).toFixed(3),
+        support: endSup,
+        springK: 50,
+        fitting: 'auto',
+        branchName: branchName
+    };
+    model.nodes.push(newNode);
+
+    const refSeg = model.segments.find(s => s.n1 === baseNode.id || s.n2 === baseNode.id) || model.segments[0];
+    model.segments.push({
+        id: getNextSegmentId(),
+        n1: baseNode.id,
+        n2: newNode.id,
+        branch: branchName,
+        pipeId: pipeId,
+        matKey: refSeg ? refSeg.matKey : 'steel20',
+        temp: refSeg ? refSeg.temp : 200,
+        pressure: refSeg ? refSeg.pressure : 1.6,
+        fluidRho: refSeg ? refSeg.fluidRho : 12,
+        insulThick: refSeg ? refSeg.insulThick : 50,
+        insulRho: refSeg ? refSeg.insulRho : 120,
+        weldPhi: refSeg ? refSeg.weldPhi : 0.9
+    });
+
+    uiState.toolMode = 'select';
+    uiState.selectedType = 'node';
+    uiState.selectedId = newNode.id;
+    updateToolButtonsUI();
+    closeBranchModal();
+    refreshAllUI();
+    runFEMSolver();
+}
+
+function deleteSelectedElement() {
+    if (model.nodes.length <= 2) return;
+
+    if (uiState.selectedType === 'node') {
+        const targetId = uiState.selectedId;
+        const incSegs = model.segments.filter(s => s.n1 === targetId || s.n2 === targetId);
+
+        // Если промежуточный узел соединяет ровно 2 участка одной ветки — сшиваем их обратно
+        if (incSegs.length === 2) {
+            const sA = incSegs[0], sB = incSegs[1];
+            const other1 = sA.n1 === targetId ? sA.n2 : sA.n1;
+            const other2 = sB.n1 === targetId ? sB.n2 : sB.n1;
+            model.segments = model.segments.filter(s => s.id !== sA.id && s.id !== sB.id);
+            model.segments.push({ ...sA, n1: other1, n2: other2 });
+            model.nodes = model.nodes.filter(n => n.id !== targetId);
+        } else if (incSegs.length === 1) {
+            // Концевой узел ветки
+            model.segments = model.segments.filter(s => s.id !== incSegs[0].id);
+            model.nodes = model.nodes.filter(n => n.id !== targetId);
+        } else {
+            return; // Тройниковый узел с 3+ связями не удаляем напрямую
+        }
+    } else if (uiState.selectedType === 'segment') {
+        const seg = getSegmentById(uiState.selectedId);
+        if (!seg) return;
+        const deg2 = getNodeDegree(seg.n2);
+        if (deg2 === 1 && model.nodes.length > 2) {
+            model.segments = model.segments.filter(s => s.id !== seg.id);
+            model.nodes = model.nodes.filter(n => n.id !== seg.n2);
+        }
+    }
+
+    uiState.selectedType = 'node';
+    uiState.selectedId = model.nodes[0].id;
+    refreshAllUI();
+    runFEMSolver();
+}
+
+// ============================================================================
+// УПРАВЛЕНИЕ РЕЖИМАМИ ИНТЕРФЕЙСА (RIBBON)
+// ============================================================================
+function setToolMode(mode) {
+    if (mode === 'branch') {
+        openBranchModal();
+        return;
+    }
+    uiState.toolMode = mode;
+    updateToolButtonsUI();
+
+    const hint = document.getElementById('mode-hint-text');
+    const canvas = document.getElementById('three-canvas');
+    if (mode === 'split') {
+        hint.textContent = 'РЕЖИМ РАЗБИЕНИЯ: Кликните по любой трубе в 3D, чтобы вставить новый узел / опору';
+        canvas.style.cursor = 'crosshair';
+    } else {
+        hint.textContent = 'Кликните по узлу для перемещения стрелками X/Y/Z • ЛКМ: вращение • ПКМ: сдвиг';
+        canvas.style.cursor = 'grab';
+    }
+}
+
+function updateToolButtonsUI() {
+    document.getElementById('mode-select').classList.toggle('active', uiState.toolMode === 'select');
+    document.getElementById('mode-split').classList.toggle('active', uiState.toolMode === 'split');
+    document.getElementById('mode-branch').classList.toggle('active', uiState.toolMode === 'branch');
+}
+
+function setVisMode(mode) {
+    uiState.visMode = mode;
+    ['geometry', 'stress', 'deformed'].forEach(m => {
+        document.getElementById(`vis-${m}`).classList.toggle('active', m === mode);
+    });
+    document.getElementById('stress-legend-card').style.display = mode === 'stress' ? 'flex' : 'none';
+    document.getElementById('deform-scale-panel').style.display = mode === 'deformed' ? 'flex' : 'none';
+    render3DScene();
+}
+
+function updateDeformScale(val) {
+    uiState.deformScale = parseFloat(val) || 25;
+    document.getElementById('deform-scale-label').textContent = `${uiState.deformScale}x`;
+    render3DScene();
+}
+
+function onNormativeChange() {
+    const key = document.getElementById('normative-select').value;
+    document.getElementById('normative-title-badge').textContent = NORMATIVES[key].name;
+    runFEMSolver();
+}
+
+// ============================================================================
+// ОТРИСОВКА ДЕРЕВА ВЕТВЕЙ (СЛЕВА) И ИНСПЕКТОРА СВОЙСТВ (СПРАВА)
+// ============================================================================
+function refreshAllUI() {
+    renderProjectTree();
+    renderInspectorPanel();
+    render3DScene();
+}
+
+function selectElement(type, id) {
+    uiState.selectedType = type;
+    uiState.selectedId = id;
+    renderProjectTree();
+    renderInspectorPanel();
+    render3DScene();
+    renderBottomTables();
+}
+
+function renderProjectTree() {
+    const container = document.getElementById('project-tree');
+    container.innerHTML = '';
+    document.getElementById('tree-stats').textContent = `${model.nodes.length} узл. / ${model.segments.length} уч.`;
+
+    // Группируем по веткам
+    const branches = {};
+    model.nodes.forEach(n => {
+        const b = n.branchName || 'Ветка 1';
+        if (!branches[b]) branches[b] = { nodes: [], segments: [] };
+        branches[b].nodes.push(n);
+    });
+    model.segments.forEach(s => {
+        const b = s.branch || 'Ветка 1';
+        if (!branches[b]) branches[b] = { nodes: [], segments: [] };
+        branches[b].segments.push(s);
+    });
+
+    Object.entries(branches).forEach(([branchName, group]) => {
+        const box = document.createElement('div');
+        box.className = 'branch-group';
+        box.innerHTML = `
+            <div class="branch-header">
+                <span><i class="fa-solid fa-diagram-project" style="color:#0284c7; margin-right:5px;"></i>${branchName}</span>
+                <span style="font-size:10px; color:#64748b;">${group.nodes.length} узл.</span>
+            </div>
+        `;
+
+        group.nodes.forEach(node => {
+            const isSel = uiState.selectedType === 'node' && uiState.selectedId === node.id;
+            const sup = SUPPORT_STANDARDS[node.support] || SUPPORT_STANDARDS.none;
+            const deg = getNodeDegree(node.id);
+            const isTee = deg >= 3 || node.fitting === 'tee_st' || node.fitting === 'tee_w';
+
+            const row = document.createElement('div');
+            row.className = `tree-item ${isSel ? 'selected' : ''}`;
+            row.onclick = () => selectElement('node', node.id);
+            row.innerHTML = `
+                <div>
+                    <span class="mono" style="font-weight:700;">Узел ${node.id}</span>
+                    <span style="color:#64748b; font-size:10.5px; margin-left:4px;" class="mono">(${node.x}, ${node.y}, ${node.z})</span>
+                </div>
+                <div style="display:flex; gap:3px;">
+                    ${isTee ? '<span class="badge badge-tee">Тройник</span>' : ''}
+                    ${node.fitting === 'valve' ? '<span class="badge badge-valve">Армат.</span>' : ''}
+                    ${node.support !== 'none' ? `<span class="badge ${sup.badgeClass}">${sup.short}</span>` : ''}
+                </div>
+            `;
+            box.appendChild(row);
+
+            // Исходящие участки из этого узла в рамках этой ветки
+            const outSegs = group.segments.filter(s => s.n1 === node.id);
+            outSegs.forEach(seg => {
+                const n2 = getNodeById(seg.n2);
+                const len = n2 ? Math.hypot(n2.x - node.x, n2.y - node.y, n2.z - node.z) : 0;
+                const isSegSel = uiState.selectedType === 'segment' && uiState.selectedId === seg.id;
+                const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+
+                const sRow = document.createElement('div');
+                sRow.className = `tree-item tree-seg-item ${isSegSel ? 'selected' : ''}`;
+                sRow.onclick = () => selectElement('segment', seg.id);
+                sRow.innerHTML = `
+                    <span>↳ Уч. ${seg.id} (${seg.n1}→${seg.n2}) • Ø${spec.Do}×${spec.t}</span>
+                    <span class="mono" style="font-weight:600;">${len.toFixed(2)}м</span>
+                `;
+                box.appendChild(sRow);
+            });
+        });
+
+        container.appendChild(box);
+    });
+}
+
+function renderInspectorPanel() {
+    const area = document.getElementById('dynamic-inspector-area');
+    const lbl = document.getElementById('inspector-target-label');
+
+    if (uiState.selectedType === 'node') {
+        const node = getNodeById(uiState.selectedId);
+        if (!node) return;
+        lbl.textContent = `Узел №${node.id}`;
+        const supInfo = SUPPORT_STANDARDS[node.support] || SUPPORT_STANDARDS.none;
+
+        area.innerHTML = `
+            <div class="inspector-section">
+                <div class="section-title">
+                    <span><i class="fa-solid fa-location-dot" style="color:#0284c7; margin-right:4px;"></i>Координаты узла №${node.id} (м)</span>
+                    <span style="font-size:10px; color:#64748b;">Глобальная СК</span>
+                </div>
+                <div class="form-grid-3">
+                    <div class="field-group">
+                        <label>X (м)</label>
+                        <input type="number" step="0.1" value="${node.x}" onchange="updateNodeProp(${node.id}, 'x', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Y верт (м)</label>
+                        <input type="number" step="0.1" value="${node.y}" onchange="updateNodeProp(${node.id}, 'y', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Z (м)</label>
+                        <input type="number" step="0.1" value="${node.z}" onchange="updateNodeProp(${node.id}, 'z', parseFloat(this.value))">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>Тип опоры / крепления по ОСТ и ГОСТ</label>
+                    <select onchange="updateNodeProp(${node.id}, 'support', this.value)">
+                        ${Object.entries(SUPPORT_STANDARDS).map(([k, v]) => `<option value="${k}" ${node.support === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div style="background:#f1f5f9; border-left:3px solid #0284c7; padding:5px 7px; font-size:10.5px; color:#334155; margin-bottom:8px; border-radius:0 4px 4px 0;">
+                    <b>Норматив:</b> ${supInfo.std}<br>${supInfo.desc}
+                </div>
+
+                ${node.support === 'spring' ? `
+                <div class="field-group">
+                    <label>Жесткость пружинного блока (кН/м)</label>
+                    <input type="number" step="5" min="1" value="${node.springK || 50}" onchange="updateNodeProp(${node.id}, 'springK', parseFloat(this.value))">
+                </div>` : ''}
+
+                <div class="field-group">
+                    <label>Соединительная деталь / Арматура в узле</label>
+                    <select onchange="updateNodeProp(${node.id}, 'fitting', this.value)">
+                        ${Object.entries(NODE_FITTINGS).map(([k, v]) => `<option value="${k}" ${node.fitting === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                    <button class="action-btn-full" onclick="openBranchModal()">
+                        <i class="fa-solid fa-code-branch" style="color:#7e22ce;"></i> Ответвление
+                    </button>
+                    <button class="action-btn-full" onclick="appendNodeToActiveBranch()">
+                        <i class="fa-solid fa-plus" style="color:#0284c7;"></i> Продолжить
+                    </button>
+                </div>
+            </div>
+        `;
+    } else if (uiState.selectedType === 'segment') {
+        const seg = getSegmentById(uiState.selectedId);
+        if (!seg) return;
+        const n1 = getNodeById(seg.n1), n2 = getNodeById(seg.n2);
+        const L = Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z);
+        const matProps = getSegmentMaterialProps(seg);
+        lbl.textContent = `Участок №${seg.id} (${seg.n1}→${seg.n2})`;
+
+        area.innerHTML = `
+            <div class="inspector-section">
+                <div class="section-title">
+                    <span><i class="fa-solid fa-grip-lines" style="color:#0284c7; margin-right:4px;"></i>Участок №${seg.id} (L = ${L.toFixed(2)} м)</span>
+                    <button class="tool-btn-sm" onclick="openSplitModalForSelected()"><i class="fa-solid fa-scissors" style="color:#d97706;"></i> Разбить</button>
+                </div>
+
+                <div class="field-group">
+                    <label>Сортамент трубы (ГОСТ 8732-78 / 10704-91)</label>
+                    <select onchange="updateSegmentProp(${seg.id}, 'pipeId', this.value)">
+                        ${PIPE_CATALOG.map(p => `<option value="${p.id}" ${seg.pipeId === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label>Марка стали (ГОСТ / ТУ)</label>
+                    <select onchange="updateSegmentProp(${seg.id}, 'matKey', this.value)">
+                        ${Object.entries(MATERIALS_DB).map(([k, v]) => `<option value="${k}" ${seg.matKey === k ? 'selected' : ''}>${v.name}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Температура T (°C)</label>
+                        <input type="number" step="10" value="${seg.temp}" onchange="updateSegmentProp(${seg.id}, 'temp', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Давление P (МПа)</label>
+                        <input type="number" step="0.1" min="0" value="${seg.pressure}" onchange="updateSegmentProp(${seg.id}, 'pressure', parseFloat(this.value))">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Плотн. среды (кг/м³)</label>
+                        <input type="number" step="10" min="0" value="${seg.fluidRho}" onchange="updateSegmentProp(${seg.id}, 'fluidRho', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Толщ. изоляции (мм)</label>
+                        <input type="number" step="10" min="0" value="${seg.insulThick}" onchange="updateSegmentProp(${seg.id}, 'insulThick', parseFloat(this.value))">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">Модуль E(T)</div>
+                        <div class="prop-readonly-val">${matProps.E_GPa.toFixed(1)} ГПа</div>
+                    </div>
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">Допускаемое [σ]</div>
+                        <div class="prop-readonly-val" style="color:#16a34a;">${matProps.allow_MPa.toFixed(1)} МПа</div>
+                    </div>
+                </div>
+
+                <button class="action-btn-full" onclick="applySegmentParamsToAll(${seg.id})">
+                    <i class="fa-solid fa-copy" style="color:#0284c7;"></i> Применить ко всей трассе
+                </button>
+            </div>
+        `;
+    }
+}
+
+function updateNodeProp(nodeId, key, val) {
+    const node = getNodeById(nodeId);
+    if (!node) return;
+    node[key] = val;
+    refreshAllUI();
+    runFEMSolver();
+}
+
+function updateSegmentProp(segId, key, val) {
+    const seg = getSegmentById(segId);
+    if (!seg) return;
+    seg[key] = val;
+    refreshAllUI();
+    runFEMSolver();
+}
+
+function applySegmentParamsToAll(segId) {
+    const src = getSegmentById(segId);
+    if (!src) return;
+    model.segments.forEach(s => {
+        s.pipeId = src.pipeId;
+        s.matKey = src.matKey;
+        s.temp = src.temp;
+        s.pressure = src.pressure;
+        s.fluidRho = src.fluidRho;
+        s.insulThick = src.insulThick;
+    });
+    refreshAllUI();
+    runFEMSolver();
+}
+
+// ============================================================================
+// ИНТЕРПОЛЯЦИЯ СВОЙСТВ СТАЛИ ПО ТЕМПЕРАТУРЕ И НОРМАТИВУ
+// ============================================================================
+function getSegmentMaterialProps(seg) {
+    const mat = MATERIALS_DB[seg.matKey] || MATERIALS_DB.steel20;
+    const norm = NORMATIVES[document.getElementById('normative-select').value] || NORMATIVES.gost32388;
+    const T = seg.temp;
+    const T0 = parseFloat(document.getElementById('temp-ambient').value) || 20;
+
+    const tbl = mat.table;
+    let E = tbl[0][1], alpha = tbl[0][2], allow = tbl[0][3];
+
+    if (T <= tbl[0][0]) {
+        [, E, alpha, allow] = tbl[0];
+    } else if (T >= tbl[tbl.length - 1][0]) {
+        [, E, alpha, allow] = tbl[tbl.length - 1];
+    } else {
+        for (let i = 0; i < tbl.length - 1; i++) {
+            const [t1, e1, a1, s1] = tbl[i];
+            const [t2, e2, a2, s2] = tbl[i + 1];
+            if (T >= t1 && T <= t2) {
+                const f = (T - t1) / (t2 - t1);
+                E = e1 + f * (e2 - e1);
+                alpha = a1 + f * (a2 - a1);
+                allow = s1 + f * (s2 - s1);
+                break;
+            }
+        }
+    }
+
+    return {
+        name: mat.name,
+        rho: mat.rho,
+        poisson: mat.poisson,
+        E_GPa: E,
+        E_Pa: E * 1e9,
+        alpha_e6: alpha,
+        alpha: alpha * 1e-6,
+        allow_MPa: allow * norm.allowMult,
+        allowRange_MPa: allow * norm.rangeMult,
+        dT: T - T0
+    };
+}
+
+// ============================================================================
+// ЯДРО 3D-РЕШАТЕЛЯ МКЭ (ПРОСТРАНСТВЕННЫЕ СТЕРЖНИ, 6 DOF НА УЗЕЛ)
+// ============================================================================
+function runFEMSolver() {
+    const N = model.nodes.length;
+    if (N < 2 || model.segments.length === 0) return;
+
+    const DOF = N * 6;
+    const nodeIndexMap = new Map();
+    model.nodes.forEach((n, idx) => nodeIndexMap.set(n.id, idx));
+
+    const K = Array.from({ length: DOF }, () => new Float64Array(DOF));
+    const F = new Float64Array(DOF);
+
+    const corrosion_m = (parseFloat(document.getElementById('corrosion-allow').value) || 0) / 1000.0;
+    const useGravity = document.getElementById('chk-gravity').checked;
+    const useKarman = document.getElementById('chk-karman').checked;
+    const useFriction = document.getElementById('chk-friction').checked;
+
+    const elemCache = [];
+
+    model.segments.forEach(seg => {
+        const idx1 = nodeIndexMap.get(seg.n1);
+        const idx2 = nodeIndexMap.get(seg.n2);
+        if (idx1 === undefined || idx2 === undefined) return;
+
+        const node1 = model.nodes[idx1];
+        const node2 = model.nodes[idx2];
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const mat = getSegmentMaterialProps(seg);
+
+        const Do = spec.Do / 1000.0;
+        const t_nom = spec.t / 1000.0;
+        const t_eff = Math.max(0.001, t_nom - corrosion_m);
+        const Di = Do - 2 * t_eff;
+        const Rm = (Do - t_eff) / 2.0;
+
+        const A_steel = (Math.PI / 4) * (Do * Do - (Do - 2 * t_nom) ** 2);
+        const A_fluid = (Math.PI / 4) * (Di * Di);
+        const t_ins = (seg.insulThick || 0) / 1000.0;
+        const A_ins = (Math.PI / 4) * ((Do + 2 * t_ins) ** 2 - Do * Do);
+
+        const I = (Math.PI / 64) * (Math.pow(Do, 4) - Math.pow(Di, 4));
+        const J = 2 * I;
+        const W = I / (Do / 2.0);
+
+        const dx = node2.x - node1.x;
+        const dy = node2.y - node1.y;
+        const dz = node2.z - node1.z;
+        const L = Math.max(0.01, Math.hypot(dx, dy, dz));
+
+        // Определяем коэффициенты Кармана и интенсификации на концах участка
+        const getEndSIF = (node) => {
+            const deg = getNodeDegree(node.id);
+            if (deg >= 3 || node.fitting === 'tee_st' || node.fitting === 'tee_w') {
+                return { k: 1.0, sif: node.fitting === 'tee_w' ? 2.1 : 1.75 };
+            }
+            if (useKarman && deg === 2) {
+                let rMult = 0;
+                if (node.fitting === 'bend15') rMult = 1.5;
+                else if (node.fitting === 'bend10') rMult = 1.0;
+                else if (node.fitting === 'bend30') rMult = 3.0;
+                else if (node.fitting === 'auto') {
+                    // Проверяем есть ли перелом оси в узле
+                    const inc = model.segments.filter(s => s.n1 === node.id || s.n2 === node.id);
+                    if (inc.length === 2) {
+                        const a1 = getNodeById(inc[0].n1), b1 = getNodeById(inc[0].n2);
+                        const a2 = getNodeById(inc[1].n1), b2 = getNodeById(inc[1].n2);
+                        const v1 = new THREE.Vector3(b1.x - a1.x, b1.y - a1.y, b1.z - a1.z).normalize();
+                        const v2 = new THREE.Vector3(b2.x - a2.x, b2.y - a2.y, b2.z - a2.z).normalize();
+                        if (v1.dot(v2) < 0.98) rMult = 1.5;
+                    }
+                }
+                if (rMult > 0) {
+                    const R_bend = rMult * (spec.dn / 1000.0);
+                    const h = (t_eff * R_bend) / (Rm * Rm);
+                    if (h > 0) {
+                        return {
+                            k: Math.max(1.0, 1.65 / h),
+                            sif: Math.max(1.0, 0.9 / Math.pow(h, 2 / 3))
+                        };
+                    }
+                }
+            }
+            return { k: 1.0, sif: 1.0 };
+        };
+
+        const end1 = getEndSIF(node1);
+        const end2 = getEndSIF(node2);
+        const k_avg = (end1.k + end2.k) / 2.0;
+        const I_eff = I / k_avg;
+
+        // Направляющие косинусы стержня
+        const lx = dx / L, ly = dy / L, lz = dz / L;
+        let mx, my, mz, nx, ny, nz;
+        if (Math.abs(lx) < 1e-5 && Math.abs(lz) < 1e-5) {
+            mx = -ly; my = 0; mz = 0;
+            nx = 0;   ny = 0; nz = 1;
+        } else {
+            const zLen = Math.hypot(-lz, 0, lx);
+            nx = -lz / zLen; ny = 0; nz = lx / zLen;
+            mx = ny * lz - nz * ly;
+            my = nz * lx - nx * lz;
+            mz = nx * ly - ny * lx;
+        }
+
+        const E = mat.E_Pa;
+        const G = E / (2 * (1 + mat.poisson));
+        const EA_L = (E * A_steel) / L;
+        const GJ_L = (G * J) / L;
+        const EI = E * I_eff;
+        const c1 = (12 * EI) / (L ** 3);
+        const c2 = (6 * EI) / (L ** 2);
+        const c3 = (4 * EI) / L;
+        const c4 = (2 * EI) / L;
+
+        const kLoc = Array.from({ length: 12 }, () => new Float64Array(12));
+        kLoc[0][0] = EA_L;  kLoc[0][6] = -EA_L; kLoc[6][0] = -EA_L; kLoc[6][6] = EA_L;
+        kLoc[3][3] = GJ_L;  kLoc[3][9] = -GJ_L; kLoc[9][3] = -GJ_L; kLoc[9][9] = GJ_L;
+
+        kLoc[1][1] = c1;   kLoc[1][5] = c2;   kLoc[1][7] = -c1;  kLoc[1][11] = c2;
+        kLoc[5][1] = c2;   kLoc[5][5] = c3;   kLoc[5][7] = -c2;  kLoc[5][11] = c4;
+        kLoc[7][1] = -c1;  kLoc[7][5] = -c2;  kLoc[7][7] = c1;   kLoc[7][11] = -c2;
+        kLoc[11][1] = c2;  kLoc[11][5] = c4;  kLoc[11][7] = -c2; kLoc[11][11] = c3;
+
+        kLoc[2][2] = c1;   kLoc[2][4] = -c2;  kLoc[2][8] = -c1;  kLoc[2][10] = -c2;
+        kLoc[4][2] = -c2;  kLoc[4][4] = c3;   kLoc[4][8] = c2;   kLoc[4][10] = c4;
+        kLoc[8][2] = -c1;  kLoc[8][4] = c2;   kLoc[8][8] = c1;   kLoc[8][10] = c2;
+        kLoc[10][2] = -c2; kLoc[10][4] = c4;  kLoc[10][8] = c2;  kLoc[10][10] = c3;
+
+        const T3 = [[lx, ly, lz], [mx, my, mz], [nx, ny, nz]];
+        const R = Array.from({ length: 12 }, () => new Float64Array(12));
+        for (let b = 0; b < 4; b++) {
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) R[b * 3 + r][b * 3 + c] = T3[r][c];
+            }
+        }
+
+        const temp = Array.from({ length: 12 }, () => new Float64Array(12));
+        for (let i = 0; i < 12; i++) {
+            for (let j = 0; j < 12; j++) {
+                let s = 0;
+                for (let k = 0; k < 12; k++) s += kLoc[i][k] * R[k][j];
+                temp[i][j] = s;
+            }
+        }
+        const kGlob = Array.from({ length: 12 }, () => new Float64Array(12));
+        for (let i = 0; i < 12; i++) {
+            for (let j = 0; j < 12; j++) {
+                let s = 0;
+                for (let k = 0; k < 12; k++) s += R[k][i] * temp[k][j];
+                kGlob[i][j] = s;
+            }
+        }
+
+        // Температурное удлинение + распор от внутреннего давления P
+        const P_Pa = (seg.pressure || 0) * 1e6;
+        const eps_th = mat.alpha * mat.dT;
+        const eps_pr = ((1 - 2 * mat.poisson) * P_Pa * Di) / (2 * E * t_eff);
+        const N_load = E * A_steel * (eps_th + eps_pr);
+
+        const fLoc = new Float64Array(12);
+        fLoc[0] = -N_load;
+        fLoc[6] =  N_load;
+
+        const fGlob = new Float64Array(12);
+        for (let i = 0; i < 12; i++) {
+            let s = 0;
+            for (let k = 0; k < 12; k++) s += R[k][i] * fLoc[k];
+            fGlob[i] = s;
+        }
+
+        // Вес трубы, продукта и теплоизоляции
+        const q_weight = useGravity
+            ? (A_steel * mat.rho + A_fluid * (seg.fluidRho || 0) + A_ins * (seg.insulRho || 120)) * 9.81
+            : 0;
+        fGlob[1] -= (q_weight * L) / 2.0;
+        fGlob[7] -= (q_weight * L) / 2.0;
+
+        // Дополнительный сосредоточенный вес задвижки / арматуры в узлах
+        if (useGravity && node1.fitting === 'valve') fGlob[1] -= (spec.dn * 1.4) * 9.81;
+        if (useGravity && node2.fitting === 'valve') fGlob[7] -= (spec.dn * 1.4) * 9.81;
+
+        const dofMap = [
+            idx1 * 6, idx1 * 6 + 1, idx1 * 6 + 2, idx1 * 6 + 3, idx1 * 6 + 4, idx1 * 6 + 5,
+            idx2 * 6, idx2 * 6 + 1, idx2 * 6 + 2, idx2 * 6 + 3, idx2 * 6 + 4, idx2 * 6 + 5
+        ];
+
+        for (let i = 0; i < 12; i++) {
+            F[dofMap[i]] += fGlob[i];
+            for (let j = 0; j < 12; j++) {
+                K[dofMap[i]][dofMap[j]] += kGlob[i][j];
+            }
+        }
+
+        elemCache.push({
+            seg, spec, mat, Do, t_eff, Di, A_steel, I, J, W, L,
+            kLoc, R, fLoc, dofMap, sif1: end1.sif, sif2: end2.sif
+        });
+    });
+
+    const K_orig = K.map(r => new Float64Array(r));
+    const F_orig = new Float64Array(F);
+
+    // Граничные условия опор по ОСТ / ГОСТ
+    const constrained = new Set();
+    model.nodes.forEach((node, idx) => {
+        const b = idx * 6;
+        if (node.support === 'anchor') {
+            for (let d = 0; d < 6; d++) constrained.add(b + d);
+        } else if (node.support === 'nozzle') {
+            // Упруго-податливый штуцер оборудования (высокая жесткость)
+            for (let d = 0; d < 3; d++) K[b + d][b + d] += 2.5e7;
+            for (let d = 3; d < 6; d++) K[b + d][b + d] += 8.0e6;
+        } else if (node.support === 'sliding') {
+            constrained.add(b + 1); // Uy = 0
+            if (useFriction) {
+                // Линеаризованное сопротивление трения по X и Z
+                K[b][b] += 18000.0;
+                K[b + 2][b + 2] += 18000.0;
+            }
+        } else if (node.support === 'guide') {
+            constrained.add(b + 1); // Uy = 0
+            constrained.add(b + 2); // Uz = 0
+        } else if (node.support === 'rod') {
+            constrained.add(b + 1); // Uy = 0
+        } else if (node.support === 'spring') {
+            const kSpring = (node.springK || 50) * 1000.0; // перевод кН/м -> Н/м
+            K[b + 1][b + 1] += kSpring;
+        }
+    });
+
+    constrained.forEach(dof => {
+        for (let j = 0; j < DOF; j++) {
+            K[dof][j] = 0;
+            K[j][dof] = 0;
+        }
+        K[dof][dof] = 1.0;
+        F[dof] = 0.0;
+    });
+
+    const U = solveGaussian(K, F);
+
+    // Реакции на опорах
+    const reactions = [];
+    model.nodes.forEach((node, idx) => {
+        if (node.support === 'none') return;
+        const b = idx * 6;
+        const r = [0, 0, 0, 0, 0, 0];
+        for (let d = 0; d < 6; d++) {
+            let ku = 0;
+            for (let j = 0; j < DOF; j++) ku += K_orig[b + d][j] * U[j];
+            r[d] = (ku - F_orig[b + d]) / 1000.0; // кН и кН·м
+        }
+        reactions.push({
+            nodeId: node.id,
+            supportStd: SUPPORT_STANDARDS[node.support].short,
+            Fx: r[0], Fy: r[1], Fz: r[2],
+            Mx: r[3], My: r[4], Mz: r[5]
+        });
+    });
+
+    // Напряжения по участкам и узлам
+    const nodeStresses = model.nodes.map(n => ({
+        nodeId: n.id,
+        sigma_hoop: 0,
+        sigma_L1: 0,
+        sigma_bend: 0,
+        sigma_eq: 0,
+        allow_MPa: 131,
+        sif: 1.0
+    }));
+
+    const segResults = elemCache.map(el => {
+        const uGlob = el.dofMap.map(d => U[d]);
+        const uLoc = new Float64Array(12);
+        for (let i = 0; i < 12; i++) {
+            let s = 0;
+            for (let k = 0; k < 12; k++) s += el.R[i][k] * uGlob[k];
+            uLoc[i] = s;
+        }
+
+        const fInt = new Float64Array(12);
+        for (let i = 0; i < 12; i++) {
+            let s = 0;
+            for (let k = 0; k < 12; k++) s += el.kLoc[i][k] * uLoc[k];
+            fInt[i] = s - el.fLoc[i];
+        }
+
+        const P_Pa = (el.seg.pressure || 0) * 1e6;
+        const phi = el.seg.weldPhi || 0.9;
+
+        const sigma_hoop = (P_Pa * el.Di) / (2 * el.t_eff * phi) / 1e6;
+        const N_force = Math.max(Math.abs(fInt[0]), Math.abs(fInt[6]));
+        const sigma_axial = ((P_Pa * el.Di) / (4 * el.t_eff) + N_force / el.A_steel) / 1e6;
+
+        const Mb1 = Math.hypot(fInt[4], fInt[5]);
+        const Mb2 = Math.hypot(fInt[10], fInt[11]);
+        const Mt = Math.abs(fInt[3]);
+
+        const sb1 = ((el.sif1 * Mb1) / el.W) / 1e6;
+        const sb2 = ((el.sif2 * Mb2) / el.W) / 1e6;
+        const tau = (Mt / (2 * el.W)) / 1e6;
+
+        const sl1 = sigma_axial + sb1;
+        const sl2 = sigma_axial + sb2;
+
+        const seq1 = Math.sqrt(sl1 * sl1 - sl1 * sigma_hoop + sigma_hoop * sigma_hoop + 3 * tau * tau);
+        const seq2 = Math.sqrt(sl2 * sl2 - sl2 * sigma_hoop + sigma_hoop * sigma_hoop + 3 * tau * tau);
+
+        const idx1 = nodeIndexMap.get(el.seg.n1);
+        const idx2 = nodeIndexMap.get(el.seg.n2);
+
+        if (seq1 >= nodeStresses[idx1].sigma_eq) {
+            nodeStresses[idx1] = {
+                nodeId: el.seg.n1,
+                sigma_hoop,
+                sigma_L1: sigma_axial,
+                sigma_bend: sb1,
+                sigma_eq: seq1,
+                allow_MPa: el.mat.allow_MPa,
+                sif: el.sif1
+            };
+        }
+        if (seq2 >= nodeStresses[idx2].sigma_eq) {
+            nodeStresses[idx2] = {
+                nodeId: el.seg.n2,
+                sigma_hoop,
+                sigma_L1: sigma_axial,
+                sigma_bend: sb2,
+                sigma_eq: seq2,
+                allow_MPa: el.mat.allow_MPa,
+                sif: el.sif2
+            };
+        }
+
+        const maxSeq = Math.max(seq1, seq2);
+        return {
+            segId: el.seg.id,
+            branch: el.seg.branch,
+            n1: el.seg.n1,
+            n2: el.seg.n2,
+            pipeLabel: `Ø${el.spec.Do}×${el.spec.t}`,
+            sifMax: Math.max(el.sif1, el.sif2),
+            sigma_hoop,
+            sigma_L1: sigma_axial,
+            sigma_bend: Math.max(sb1, sb2),
+            sigma_eq: maxSeq,
+            allow_MPa: el.mat.allow_MPa,
+            utilPct: (maxSeq / el.mat.allow_MPa) * 100.0,
+            passed: maxSeq <= el.mat.allow_MPa
+        };
+    });
+
+    const displacements = model.nodes.map((n, idx) => {
+        const b = idx * 6;
+        const dx = U[b] * 1000.0;
+        const dy = U[b + 1] * 1000.0;
+        const dz = U[b + 2] * 1000.0;
+        return {
+            nodeId: n.id,
+            dx, dy, dz,
+            total: Math.hypot(dx, dy, dz),
+            rx: U[b + 3] * (180 / Math.PI),
+            ry: U[b + 4] * (180 / Math.PI),
+            rz: U[b + 5] * (180 / Math.PI)
+        };
+    });
+
+    const maxStress = Math.max(...nodeStresses.map(s => s.sigma_eq), 0.1);
+    const maxAllow = Math.min(...segResults.map(s => s.allow_MPa));
+    const allPassed = segResults.every(s => s.passed);
+
+    uiState.results = {
+        segResults, nodeStresses, reactions, displacements,
+        maxStress, maxAllow, allPassed
+    };
+
+    // Обновление статусов в UI
+    const statusBadge = document.getElementById('overall-gost-status');
+    statusBadge.className = allPassed ? 'status-ok' : 'status-fail';
+    statusBadge.textContent = allPassed
+        ? `УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО (Макс. ${maxStress.toFixed(1)} МПа)`
+        : `ПЕРЕГРУЗКА ПО НАПРЯЖЕНИЯМ (Макс. ${maxStress.toFixed(1)} МПа)`;
+
+    document.getElementById('solver-dot').style.background = allPassed ? '#22c55e' : '#ef4444';
+    document.getElementById('solver-status-text').textContent =
+        `МКЭ выполнен • σ_макс = ${maxStress.toFixed(1)} МПа`;
+
+    document.getElementById('legend-allow-txt').textContent = `[σ]=${maxAllow.toFixed(0)}`;
+    document.getElementById('legend-mid-val').textContent = (maxStress / 2).toFixed(1);
+    document.getElementById('legend-max-val').textContent = maxStress.toFixed(1);
+
+    renderBottomTables();
+    render3DScene();
+}
+
+function solveGaussian(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => {
+        const ext = new Float64Array(n + 1);
+        ext.set(row);
+        ext[n] = b[i];
+        return ext;
+    });
+
+    for (let k = 0; k < n; k++) {
+        let maxRow = k, maxVal = Math.abs(M[k][k]);
+        for (let i = k + 1; i < n; i++) {
+            const v = Math.abs(M[i][k]);
+            if (v > maxVal) { maxVal = v; maxRow = i; }
+        }
+        if (maxVal < 1e-12) continue;
+        if (maxRow !== k) { const t = M[k]; M[k] = M[maxRow]; M[maxRow] = t; }
+        const piv = M[k][k];
+        for (let i = k + 1; i < n; i++) {
+            const f = M[i][k] / piv;
+            if (f === 0) continue;
+            for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j];
+        }
+    }
+
+    const x = new Float64Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+        let s = M[i][n];
+        for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+        x[i] = Math.abs(M[i][i]) > 1e-12 ? s / M[i][i] : 0;
+    }
+    return x;
+}
+
+// ============================================================================
+// НИЖНИЕ ИНЖЕНЕРНЫЕ ТАБЛИЦЫ РЕЗУЛЬТАТОВ
+// ============================================================================
+function switchResultsTab(tab) {
+    uiState.activeTab = tab;
+    ['stresses', 'reactions', 'displacements', 'normative'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+    });
+    renderBottomTables();
+}
+
+function renderBottomTables() {
+    const container = document.getElementById('results-table-container');
+    const res = uiState.results;
+    if (!res) return;
+
+    if (uiState.activeTab === 'stresses') {
+        container.innerHTML = `
+            <table class="eng-table">
+                <thead>
+                    <tr>
+                        <th>Уч.</th>
+                        <th>Ветка</th>
+                        <th>Узлы</th>
+                        <th>Труба</th>
+                        <th class="num-col">Коэф. Кармана i</th>
+                        <th class="num-col">Кольц. σ<sub>к</sub> (МПа)</th>
+                        <th class="num-col">Прод. σ<sub>L</sub> (МПа)</th>
+                        <th class="num-col">Изгиб σ<sub>изг</sub> (МПа)</th>
+                        <th class="num-col">Эквив. σ<sub>экв</sub> (МПа)</th>
+                        <th class="num-col">Допуск. [σ] (МПа)</th>
+                        <th class="num-col">Загрузка</th>
+                        <th>Оценка ГОСТ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${res.segResults.map(s => {
+                        const sel = uiState.selectedType === 'segment' && uiState.selectedId === s.segId;
+                        return `
+                        <tr class="${sel ? 'row-selected' : ''}" onclick="selectElement('segment', ${s.segId})" style="cursor:pointer;">
+                            <td class="mono" style="font-weight:700;">${s.segId}</td>
+                            <td>${s.branch}</td>
+                            <td class="mono">${s.n1} → ${s.n2}</td>
+                            <td class="mono">${s.pipeLabel}</td>
+                            <td class="num-col">${s.sifMax.toFixed(2)}</td>
+                            <td class="num-col">${s.sigma_hoop.toFixed(1)}</td>
+                            <td class="num-col">${s.sigma_L1.toFixed(1)}</td>
+                            <td class="num-col">${s.sigma_bend.toFixed(1)}</td>
+                            <td class="num-col" style="font-weight:700; color:${s.passed ? '#0284c7' : '#dc2626'};">${s.sigma_eq.toFixed(1)}</td>
+                            <td class="num-col">${s.allow_MPa.toFixed(1)}</td>
+                            <td class="num-col">${s.utilPct.toFixed(1)}%</td>
+                            <td>${s.passed ? '<span class="status-ok">ОКЕЙ</span>' : '<span class="status-fail">ПЕРЕГРУЗ</span>'}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (uiState.activeTab === 'reactions') {
+        container.innerHTML = `
+            <table class="eng-table">
+                <thead>
+                    <tr>
+                        <th>Узел</th>
+                        <th>Тип опоры по ОСТ / ГОСТ</th>
+                        <th class="num-col">Fx (кН)</th>
+                        <th class="num-col">Fy верт (кН)</th>
+                        <th class="num-col">Fz (кН)</th>
+                        <th class="num-col">Mx (кН·м)</th>
+                        <th class="num-col">My (кН·м)</th>
+                        <th class="num-col">Mz (кН·м)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${res.reactions.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:16px; color:#64748b;">В расчетной схеме отсутствуют опоры</td></tr>' :
+                    res.reactions.map(r => {
+                        const sel = uiState.selectedType === 'node' && uiState.selectedId === r.nodeId;
+                        return `
+                        <tr class="${sel ? 'row-selected' : ''}" onclick="selectElement('node', ${r.nodeId})" style="cursor:pointer;">
+                            <td class="mono" style="font-weight:700; color:#0284c7;">Узел ${r.nodeId}</td>
+                            <td>${r.supportStd}</td>
+                            <td class="num-col">${r.Fx.toFixed(2)}</td>
+                            <td class="num-col" style="font-weight:700;">${r.Fy.toFixed(2)}</td>
+                            <td class="num-col">${r.Fz.toFixed(2)}</td>
+                            <td class="num-col">${r.Mx.toFixed(2)}</td>
+                            <td class="num-col">${r.My.toFixed(2)}</td>
+                            <td class="num-col">${r.Mz.toFixed(2)}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (uiState.activeTab === 'displacements') {
+        container.innerHTML = `
+            <table class="eng-table">
+                <thead>
+                    <tr>
+                        <th>Узел</th>
+                        <th class="num-col">ΔX (мм)</th>
+                        <th class="num-col">ΔY верт (мм)</th>
+                        <th class="num-col">ΔZ (мм)</th>
+                        <th class="num-col">Суммарное Δ (мм)</th>
+                        <th class="num-col">Угол θx (°)</th>
+                        <th class="num-col">Угол θy (°)</th>
+                        <th class="num-col">Угол θz (°)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${res.displacements.map(d => {
+                        const sel = uiState.selectedType === 'node' && uiState.selectedId === d.nodeId;
+                        return `
+                        <tr class="${sel ? 'row-selected' : ''}" onclick="selectElement('node', ${d.nodeId})" style="cursor:pointer;">
+                            <td class="mono" style="font-weight:700; color:#0284c7;">Узел ${d.nodeId}</td>
+                            <td class="num-col">${d.dx.toFixed(2)}</td>
+                            <td class="num-col">${d.dy.toFixed(2)}</td>
+                            <td class="num-col">${d.dz.toFixed(2)}</td>
+                            <td class="num-col" style="font-weight:700; color:#16a34a;">${d.total.toFixed(2)}</td>
+                            <td class="num-col">${d.rx.toFixed(3)}</td>
+                            <td class="num-col">${d.ry.toFixed(3)}</td>
+                            <td class="num-col">${d.rz.toFixed(3)}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (uiState.activeTab === 'normative') {
+        const normKey = document.getElementById('normative-select').value;
+        const norm = NORMATIVES[normKey];
+        container.innerHTML = `
+            <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:12px; font-size:11.5px;">
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:10px;">
+                    <div style="font-weight:700; color:#0284c7; margin-bottom:4px;">Активный стандарт: ${norm.fullName}</div>
+                    <p style="color:#334155; line-height:1.45; margin-bottom:8px;">${norm.desc}</p>
+                    <div style="font-weight:600; margin-bottom:4px;">Основные формулы МКЭ и проверки прочности:</div>
+                    <ul style="margin-left:16px; color:#475569; line-height:1.5;">
+                        <li>Параметр отвода Кармана: <span class="mono">h = (t · R) / rₘ²</span>; податливость <span class="mono">k = 1.65 / h</span></li>
+                        <li>Интенсификация изгибных напряжений на отводе: <span class="mono">i = 0.9 / h^(2/3)</span></li>
+                        <li>Кольцевые напряжения от давления: <span class="mono">σₖ = P · Dвн / (2 · (t - c) · φ)</span></li>
+                        <li>Эквивалентные напряжения (энергетическая теория): <span class="mono">σэкв = √(σL² - σL·σₖ + σₖ² + 3τ²) ≤ [σ]</span></li>
+                    </ul>
+                </div>
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:10px;">
+                    <div style="font-weight:700; color:#0f172a; margin-bottom:6px;">Применяемые нормативные серии опор и деталей:</div>
+                    <table class="eng-table">
+                        <thead><tr><th>Элемент</th><th>Нормативный документ</th></tr></thead>
+                        <tbody>
+                            <tr><td>Трубы бесшовные / сварные</td><td class="mono">ГОСТ 8732-78, ГОСТ 10704-91</td></tr>
+                            <tr><td>Отводы крутоизогнутые</td><td class="mono">ГОСТ 17375-2001, ГОСТ 30753-2001</td></tr>
+                            <tr><td>Тройники и заглушки</td><td class="mono">ГОСТ 17376-2001, ГОСТ 17379-2001</td></tr>
+                            <tr><td>Опоры скользящие и направл.</td><td class="mono">ОСТ 36-146-88, Серия 4.903-10 вып. 5</td></tr>
+                            <tr><td>Опоры неподвижные (мертвые)</td><td class="mono">Серия 4.903-10 вып. 4</td></tr>
+                            <tr><td>Пружинные подвески и опоры</td><td class="mono">ОСТ 108.764.01, ОСТ 24.125.109</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// ============================================================================
+// 3D-СЦЕНА НА THREE.JS С ИНТЕРАКТИВНЫМ GIZMO ПЕРЕМЕЩЕНИЯ УЗЛОВ (X, Y, Z)
+// ============================================================================
+let scene, camera, renderer, gridHelper;
+let pipeGroup, gizmoGroup;
+let nodeHitMeshes = [], segmentHitMeshes = [], gizmoArrowMeshes = [];
+let raycaster, mouse;
+
+let camSpherical = { radius: 16, theta: 0.65, phi: 1.05 };
+let camTarget = new THREE.Vector3(0, 0.2, 0.8);
+
+let pointerState = {
+    isOrbiting: false,
+    isPanning: false,
+    draggingAxis: null, // 'x' | 'y' | 'z' | null
+    dragStartNodePos: null,
+    dragPlane: new THREE.Plane(),
+    dragStartHitPoint: new THREE.Vector3(),
+    prevClientX: 0,
+    prevClientY: 0,
+    downClientX: 0,
+    downClientY: 0
+};
+
+function initThreeJS() {
+    const container = document.getElementById('viewport-container');
+    const canvas = document.getElementById('three-canvas');
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef2f6);
+
+    camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 250);
+    updateCameraTransform();
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Освещение CAD-сцены
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
+    dir1.position.set(18, 28, 20);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0xdbeafe, 0.4);
+    dir2.position.set(-15, -10, -15);
+    scene.add(dir2);
+
+    gridHelper = new THREE.GridHelper(28, 28, 0x94a3b8, 0xcbd5e1);
+    gridHelper.position.y = -0.35;
+    scene.add(gridHelper);
+
+    // Глобальные оси координат в углу сетки
+    const axes = new THREE.AxesHelper(2.0);
+    axes.position.set(-9, -0.34, -6);
+    scene.add(axes);
+
+    pipeGroup = new THREE.Group();
+    scene.add(pipeGroup);
+
+    gizmoGroup = new THREE.Group();
+    scene.add(gizmoGroup);
+
+    raycaster = new THREE.Raycaster();
+    mouse = new THREE.Vector2();
+
+    // События мыши для вращения, клика и перетаскивания Gizmo
+    canvas.addEventListener('mousedown', onCanvasMouseDown);
+    window.addEventListener('mousemove', onCanvasMouseMove);
+    window.addEventListener('mouseup', onCanvasMouseUp);
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        camSpherical.radius = Math.max(2.5, Math.min(70, camSpherical.radius + e.deltaY * 0.012));
+        updateCameraTransform();
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    animateLoop();
+}
+
+function updateCameraTransform() {
+    const sinPhi = Math.sin(camSpherical.phi);
+    camera.position.x = camTarget.x + camSpherical.radius * sinPhi * Math.sin(camSpherical.theta);
+    camera.position.y = camTarget.y + camSpherical.radius * Math.cos(camSpherical.phi);
+    camera.position.z = camTarget.z + camSpherical.radius * sinPhi * Math.cos(camSpherical.theta);
+    camera.lookAt(camTarget);
+}
+
+function setCameraPreset(preset) {
+    if (model.nodes.length > 0) {
+        let cx = 0, cy = 0, cz = 0;
+        model.nodes.forEach(n => { cx += n.x; cy += n.y; cz += n.z; });
+        camTarget.set(cx / model.nodes.length, cy / model.nodes.length, cz / model.nodes.length);
+    }
+    if (preset === 'iso')   camSpherical = { radius: 15.5, theta: 0.62, phi: 1.05 };
+    if (preset === 'top')   camSpherical = { radius: 16.5, theta: 0.001, phi: 0.08 };
+    if (preset === 'front') camSpherical = { radius: 16.5, theta: 0.001, phi: Math.PI / 2 };
+    if (preset === 'side')  camSpherical = { radius: 16.5, theta: Math.PI / 2, phi: Math.PI / 2 };
+    updateCameraTransform();
+}
+
+function toggleGridHelper() {
+    if (gridHelper) gridHelper.visible = document.getElementById('chk-grid').checked;
+}
+
+// Обработка нажатия кнопки мыши в 3D
+function onCanvasMouseDown(e) {
+    const canvas = document.getElementById('three-canvas');
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    pointerState.downClientX = e.clientX;
+    pointerState.downClientY = e.clientY;
+    pointerState.prevClientX = e.clientX;
+    pointerState.prevClientY = e.clientY;
+
+    if (e.button === 0) {
+        raycaster.setFromCamera(mouse, camera);
+
+        // 1. Проверяем клик по стрелкам Gizmo (если выбран узел и режим select)
+        if (uiState.toolMode === 'select' && gizmoArrowMeshes.length > 0) {
+            const gizmoHits = raycaster.intersectObjects(gizmoArrowMeshes, true);
+            if (gizmoHits.length > 0) {
+                let obj = gizmoHits[0].object;
+                while (obj && !obj.userData.axis) obj = obj.parent;
+                if (obj && obj.userData.axis) {
+                    const axis = obj.userData.axis;
+                    const node = getNodeById(uiState.selectedId);
+                    if (node) {
+                        pointerState.draggingAxis = axis;
+                        pointerState.dragStartNodePos = new THREE.Vector3(node.x, node.y, node.z);
+
+                        // Настраиваем плоскость перетаскивания, проходящую через узел и обращенную к камере
+                        const camDir = new THREE.Vector3();
+                        camera.getWorldDirection(camDir);
+                        const axisVec = new THREE.Vector3(
+                            axis === 'x' ? 1 : 0,
+                            axis === 'y' ? 1 : 0,
+                            axis === 'z' ? 1 : 0
+                        );
+                        const planeNormal = new THREE.Vector3().crossVectors(axisVec, camDir).cross(axisVec).normalize();
+                        if (planeNormal.lengthSq() < 0.01) planeNormal.copy(camDir).negate();
+
+                        pointerState.dragPlane.setFromNormalAndCoplanarPoint(planeNormal, pointerState.dragStartNodePos);
+                        raycaster.ray.intersectPlane(pointerState.dragPlane, pointerState.dragStartHitPoint);
+
+                        document.getElementById('drag-hud').style.display = 'block';
+                        document.getElementById('drag-hud-coords').textContent =
+                            `Узел №${node.id} → X: ${node.x.toFixed(2)} м, Y: ${node.y.toFixed(2)} м, Z: ${node.z.toFixed(2)} м`;
+                        canvas.style.cursor = 'grabbing';
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Иначе включаем орбитальное вращение камеры
+        pointerState.isOrbiting = true;
+    } else if (e.button === 2) {
+        pointerState.isPanning = true;
+    }
+}
+
+// Обработка движения мыши (перетаскивание узла за стрелку X/Y/Z или вращение камеры)
+function onCanvasMouseMove(e) {
+    const canvas = document.getElementById('three-canvas');
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    // 1. Активное перетаскивание узла за ось Gizmo
+    if (pointerState.draggingAxis) {
+        const node = getNodeById(uiState.selectedId);
+        if (!node) return;
+
+        raycaster.setFromCamera(mouse, camera);
+        const currentHit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(pointerState.dragPlane, currentHit)) {
+            const delta = new THREE.Vector3().subVectors(currentHit, pointerState.dragStartHitPoint);
+            const snap = parseFloat(document.getElementById('snap-step-select').value) || 0.1;
+
+            const axis = pointerState.draggingAxis;
+            const rawVal = pointerState.dragStartNodePos[axis] + delta[axis];
+            const snappedVal = +(Math.round(rawVal / snap) * snap).toFixed(3);
+
+            if (node[axis] !== snappedVal) {
+                node[axis] = snappedVal;
+                document.getElementById('drag-hud-coords').textContent =
+                    `Узел №${node.id} [Ось ${axis.toUpperCase()}] → X: ${node.x.toFixed(2)} м, Y: ${node.y.toFixed(2)} м, Z: ${node.z.toFixed(2)} м`;
+                renderProjectTree();
+                renderInspectorPanel();
+                runFEMSolver(); // Мгновенный пересчет МКЭ при движении узла в 3D!
+            }
+        }
+        return;
+    }
+
+    // 2. Вращение камеры
+    if (pointerState.isOrbiting) {
+        const dx = e.clientX - pointerState.prevClientX;
+        const dy = e.clientY - pointerState.prevClientY;
+        camSpherical.theta -= dx * 0.007;
+        camSpherical.phi = Math.max(0.08, Math.min(Math.PI - 0.08, camSpherical.phi - dy * 0.007));
+        updateCameraTransform();
+        pointerState.prevClientX = e.clientX;
+        pointerState.prevClientY = e.clientY;
+        return;
+    }
+
+    // 3. Панорамирование камеры
+    if (pointerState.isPanning) {
+        const dx = e.clientX - pointerState.prevClientX;
+        const dy = e.clientY - pointerState.prevClientY;
+        const speed = camSpherical.radius * 0.0012;
+        const right = new THREE.Vector3();
+        camera.getWorldDirection(right);
+        right.cross(camera.up).normalize();
+        camTarget.addScaledVector(right, -dx * speed);
+        camTarget.y += dy * speed;
+        updateCameraTransform();
+        pointerState.prevClientX = e.clientX;
+        pointerState.prevClientY = e.clientY;
+        return;
+    }
+
+    // 4. Подсказка при наведении на узлы/участки
+    updateHoverTooltip(e.clientX - rect.left, e.clientY - rect.top);
+}
+
+// Отпускание кнопки мыши (завершение drag или обработка клика выбора / разбиения)
+function onCanvasMouseUp(e) {
+    const canvas = document.getElementById('three-canvas');
+    if (pointerState.draggingAxis) {
+        pointerState.draggingAxis = null;
+        document.getElementById('drag-hud').style.display = 'none';
+        canvas.style.cursor = 'grab';
+        return;
+    }
+
+    const moveDist = Math.hypot(e.clientX - pointerState.downClientX, e.clientY - pointerState.downClientY);
+    pointerState.isOrbiting = false;
+    pointerState.isPanning = false;
+
+    // Если это был короткий клик (без вращения камеры)
+    if (e.button === 0 && moveDist < 5) {
+        const rect = canvas.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+
+        // Режим разбиения участка кликом по трубе
+        if (uiState.toolMode === 'split') {
+            const segHits = raycaster.intersectObjects(segmentHitMeshes);
+            if (segHits.length > 0) {
+                const hit = segHits[0];
+                const segId = hit.object.userData.segId;
+                const seg = getSegmentById(segId);
+                if (seg) {
+                    const n1 = getNodeById(seg.n1), n2 = getNodeById(seg.n2);
+                    const p1 = new THREE.Vector3(n1.x, n1.y, n1.z);
+                    const p2 = new THREE.Vector3(n2.x, n2.y, n2.z);
+                    const fullLen = p1.distanceTo(p2);
+                    const hitDist = p1.distanceTo(hit.point);
+                    const ratio = fullLen > 0.01 ? (hitDist / fullLen) : 0.5;
+                    splitSegmentAtRatio(segId, ratio, 'sliding');
+                    return;
+                }
+            }
+        }
+
+        // Клик по узлу
+        const nodeHits = raycaster.intersectObjects(nodeHitMeshes);
+        if (nodeHits.length > 0) {
+            const nodeId = nodeHits[0].object.userData.nodeId;
+            selectElement('node', nodeId);
+            return;
+        }
+
+        // Клик по участку трубы
+        const segHits = raycaster.intersectObjects(segmentHitMeshes);
+        if (segHits.length > 0) {
+            const segId = segHits[0].object.userData.segId;
+            selectElement('segment', segId);
+        }
+    }
+}
+
+function updateHoverTooltip(localX, localY) {
+    const tt = document.getElementById('hover-tooltip');
+    if (!raycaster || (nodeHitMeshes.length === 0 && segmentHitMeshes.length === 0)) return;
+
+    raycaster.setFromCamera(mouse, camera);
+    const nHits = raycaster.intersectObjects(nodeHitMeshes);
+    if (nHits.length > 0) {
+        const nodeId = nHits[0].object.userData.nodeId;
+        const node = getNodeById(nodeId);
+        const res = uiState.results;
+        const nIdx = model.nodes.findIndex(n => n.id === nodeId);
+
+        let html = `<div style="font-weight:700; color:#38bdf8;">Узел №${node.id} (${node.branchName})</div>`;
+        html += `<div class="mono">Коорд: (${node.x}, ${node.y}, ${node.z}) м</div>`;
+        html += `<div>Опора: ${SUPPORT_STANDARDS[node.support].short}</div>`;
+        if (res && res.nodeStresses[nIdx] && res.displacements[nIdx]) {
+            const st = res.nodeStresses[nIdx];
+            const dp = res.displacements[nIdx];
+            html += `<div>σ<sub>экв</sub>: <b style="color:#fbbf24;">${st.sigma_eq.toFixed(1)} МПа</b> | Δ: <b style="color:#4ade80;">${dp.total.toFixed(2)} мм</b></div>`;
+        }
+        tt.innerHTML = html;
+        tt.style.left = `${localX + 14}px`;
+        tt.style.top = `${Math.max(10, localY - 12)}px`;
+        tt.style.display = 'block';
+        return;
+    }
+
+    const sHits = raycaster.intersectObjects(segmentHitMeshes);
+    if (sHits.length > 0) {
+        const segId = sHits[0].object.userData.segId;
+        const seg = getSegmentById(segId);
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const sRes = uiState.results?.segResults.find(r => r.segId === segId);
+
+        let html = `<div style="font-weight:700; color:#38bdf8;">Участок №${seg.id} (${seg.n1} → ${seg.n2})</div>`;
+        html += `<div>Труба: Ø${spec.Do}×${spec.t} мм • T=${seg.temp}°C, P=${seg.pressure} МПа</div>`;
+        if (sRes) {
+            html += `<div>σ<sub>экв</sub>: <b style="color:${sRes.passed ? '#4ade80' : '#f87171'};">${sRes.sigma_eq.toFixed(1)} / ${sRes.allow_MPa.toFixed(1)} МПа</b> (${sRes.utilPct.toFixed(0)}%)</div>`;
+        }
+        if (uiState.toolMode === 'split') {
+            html += `<div style="color:#fbbf24; margin-top:2px;">✂ Кликните, чтобы разбить участок и поставить опору</div>`;
+        }
+        tt.innerHTML = html;
+        tt.style.left = `${localX + 14}px`;
+        tt.style.top = `${Math.max(10, localY - 12)}px`;
+        tt.style.display = 'block';
+        return;
+    }
+
+    tt.style.display = 'none';
+}
+
+function getStressColor(sigma, maxSigma) {
+    const ratio = Math.max(0, Math.min(1, sigma / Math.max(maxSigma, 1)));
+    const c = new THREE.Color();
+    c.setHSL((1 - ratio) * 0.66, 0.88, 0.48);
+    return c;
+}
+
+function createNodeLabelSprite(text, isSelected) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 140;
+    canvas.height = 56;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = isSelected ? '#0284c7' : 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(8, 8, 124, 40, 8);
+    ctx.fill();
+    ctx.strokeStyle = isSelected ? '#0f172a' : '#64748b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = isSelected ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 24px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 70, 29);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.set(0.95, 0.38, 1);
+    return spr;
+}
+
+// Построение 3D-манипулятора (стрелки X — красная, Y — зеленая, Z — синяя) на выбранном узле
+function build3DGizmo(position) {
+    while (gizmoGroup.children.length > 0) gizmoGroup.remove(gizmoGroup.children[0]);
+    gizmoArrowMeshes = [];
+
+    if (uiState.toolMode !== 'select' || uiState.visMode === 'deformed') return;
+
+    gizmoGroup.position.copy(position);
+
+    const axesConfig = [
+        { axis: 'x', color: 0xef4444, dir: new THREE.Vector3(1, 0, 0) },
+        { axis: 'y', color: 0x22c55e, dir: new THREE.Vector3(0, 1, 0) },
+        { axis: 'z', color: 0x3b82f6, dir: new THREE.Vector3(0, 0, 1) }
+    ];
+
+    axesConfig.forEach(cfg => {
+        const arrowGrp = new THREE.Group();
+        arrowGrp.userData = { axis: cfg.axis };
+
+        const shaftLen = 1.15;
+        const shaft = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.032, 0.032, shaftLen, 12),
+            new THREE.MeshBasicMaterial({ color: cfg.color, depthTest: false })
+        );
+        shaft.position.y = shaftLen / 2;
+        shaft.userData = { axis: cfg.axis };
+
+        const cone = new THREE.Mesh(
+            new THREE.ConeGeometry(0.11, 0.28, 16),
+            new THREE.MeshBasicMaterial({ color: cfg.color, depthTest: false })
+        );
+        cone.position.y = shaftLen + 0.12;
+        cone.userData = { axis: cfg.axis };
+
+        // Невидимый утолщенный цилиндр для удобного захвата мышкой
+        const hitCyl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.16, shaftLen + 0.35, 8),
+            new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitCyl.position.y = (shaftLen + 0.35) / 2;
+        hitCyl.userData = { axis: cfg.axis };
+
+        arrowGrp.add(shaft, cone, hitCyl);
+        arrowGrp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cfg.dir);
+        gizmoGroup.add(arrowGrp);
+        gizmoArrowMeshes.push(arrowGrp);
+    });
+}
+
+function render3DScene() {
+    if (!pipeGroup) return;
+    while (pipeGroup.children.length > 0) pipeGroup.remove(pipeGroup.children[0]);
+    nodeHitMeshes = [];
+    segmentHitMeshes = [];
+
+    const showLabels = document.getElementById('chk-labels').checked;
+    const showSupports = document.getElementById('chk-supports').checked;
+    const res = uiState.results;
+
+    // Позиции узлов (исходные и деформированные)
+    const nodePosMap = new Map();
+    const origPosMap = new Map();
+
+    model.nodes.forEach((n, idx) => {
+        const orig = new THREE.Vector3(n.x, n.y, n.z);
+        origPosMap.set(n.id, orig);
+
+        if (uiState.visMode === 'deformed' && res && res.displacements[idx]) {
+            const d = res.displacements[idx];
+            const sc = uiState.deformScale / 1000.0;
+            nodePosMap.set(n.id, new THREE.Vector3(n.x + d.dx * sc, n.y + d.dy * sc, n.z + d.dz * sc));
+        } else {
+            nodePosMap.set(n.id, orig.clone());
+        }
+    });
+
+    // Отрисовка участков труб
+    model.segments.forEach(seg => {
+        const p1 = nodePosMap.get(seg.n1);
+        const p2 = nodePosMap.get(seg.n2);
+        if (!p1 || !p2) return;
+
+        // Контур исходной геометрии в режиме деформаций
+        if (uiState.visMode === 'deformed') {
+            const op1 = origPosMap.get(seg.n1), op2 = origPosMap.get(seg.n2);
+            const lineGeom = new THREE.BufferGeometry().setFromPoints([op1, op2]);
+            pipeGroup.add(new THREE.Line(lineGeom, new THREE.LineBasicMaterial({ color: 0x94a3b8 })));
+        }
+
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const radius = Math.max(0.055, (spec.Do / 1000.0) * 0.65);
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        if (len < 0.001) return;
+
+        const isSelSeg = uiState.selectedType === 'segment' && uiState.selectedId === seg.id;
+        let color = new THREE.Color(isSelSeg ? 0x0284c7 : 0x64748b);
+
+        if (uiState.visMode === 'stress' && res) {
+            const sRes = res.segResults.find(r => r.segId === seg.id);
+            if (sRes) color = getStressColor(sRes.sigma_eq, res.maxStress);
+        } else if (uiState.visMode === 'deformed') {
+            color = new THREE.Color(0x16a34a);
+        }
+
+        const cylGeom = new THREE.CylinderGeometry(radius, radius, len, 20);
+        const cylMat = new THREE.MeshStandardMaterial({
+            color,
+            metalness: 0.35,
+            roughness: 0.4,
+            emissive: isSelSeg ? 0x0369a1 : 0x000000,
+            emissiveIntensity: isSelSeg ? 0.25 : 0
+        });
+        const mesh = new THREE.Mesh(cylGeom, cylMat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        mesh.userData = { segId: seg.id };
+        pipeGroup.add(mesh);
+        segmentHitMeshes.push(mesh);
+    });
+
+    // Отрисовка узлов, деталей (тройники, отводы, задвижки) и опор
+    model.nodes.forEach((node, idx) => {
+        const pt = nodePosMap.get(node.id);
+        const incSeg = model.segments.find(s => s.n1 === node.id || s.n2 === node.id);
+        const spec = PIPE_CATALOG.find(p => p.id === (incSeg ? incSeg.pipeId : '219x6.0')) || PIPE_CATALOG[6];
+        const pipeR = Math.max(0.055, (spec.Do / 1000.0) * 0.65);
+
+        const isSelNode = uiState.selectedType === 'node' && uiState.selectedId === node.id;
+        const deg = getNodeDegree(node.id);
+        const isTee = deg >= 3 || node.fitting === 'tee_st' || node.fitting === 'tee_w';
+
+        let nodeColor = new THREE.Color(isSelNode ? 0x0284c7 : (isTee ? 0x9333ea : 0x334155));
+        if (uiState.visMode === 'stress' && res && res.nodeStresses[idx]) {
+            nodeColor = getStressColor(res.nodeStresses[idx].sigma_eq, res.maxStress);
+        }
+
+        const nodeGeom = isTee
+            ? new THREE.BoxGeometry(pipeR * 2.5, pipeR * 2.5, pipeR * 2.5)
+            : new THREE.SphereGeometry(pipeR * (isSelNode ? 1.35 : 1.15), 18, 18);
+
+        const nodeMesh = new THREE.Mesh(nodeGeom, new THREE.MeshStandardMaterial({
+            color: nodeColor,
+            metalness: 0.3,
+            roughness: 0.35
+        }));
+        nodeMesh.position.copy(pt);
+        nodeMesh.userData = { nodeId: node.id };
+        pipeGroup.add(nodeMesh);
+        nodeHitMeshes.push(nodeMesh);
+
+        // Визуализация задвижки / арматуры
+        if (node.fitting === 'valve') {
+            const valveGrp = new THREE.Group();
+            valveGrp.position.copy(pt);
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(pipeR * 1.7, pipeR * 1.7, pipeR * 2.4, 16),
+                new THREE.MeshStandardMaterial({ color: 0xea580c })
+            );
+            body.rotation.z = Math.PI / 2;
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.03, 0.03, 0.55, 10),
+                new THREE.MeshStandardMaterial({ color: 0x475569 })
+            );
+            stem.position.y = 0.32;
+            const wheel = new THREE.Mesh(
+                new THREE.TorusGeometry(0.18, 0.025, 8, 20),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+            );
+            wheel.rotation.x = Math.PI / 2;
+            wheel.position.y = 0.6;
+            valveGrp.add(body, stem, wheel);
+            pipeGroup.add(valveGrp);
+        }
+
+        // Визуализация опоры по ОСТ / ГОСТ
+        if (showSupports && node.support !== 'none') {
+            const supGrp = new THREE.Group();
+            supGrp.position.copy(pt);
+
+            if (node.support === 'anchor' || node.support === 'nozzle') {
+                const box = new THREE.Mesh(
+                    new THREE.BoxGeometry(pipeR * 3.4, pipeR * 3.4, pipeR * 3.4),
+                    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
+                );
+                supGrp.add(box);
+            } else if (node.support === 'sliding') {
+                const roller = new THREE.Mesh(
+                    new THREE.CylinderGeometry(pipeR * 0.75, pipeR * 0.75, pipeR * 2.6, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+                );
+                roller.rotation.z = Math.PI / 2;
+                roller.position.y = -pipeR * 1.55;
+                const plate = new THREE.Mesh(
+                    new THREE.BoxGeometry(pipeR * 3.0, 0.06, pipeR * 3.0),
+                    new THREE.MeshStandardMaterial({ color: 0x334155 })
+                );
+                plate.position.y = -pipeR * 2.35;
+                supGrp.add(roller, plate);
+            } else if (node.support === 'guide') {
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(pipeR * 1.55, 0.04, 10, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xd97706 })
+                );
+                supGrp.add(ring);
+            } else if (node.support === 'spring' || node.support === 'rod') {
+                const col = node.support === 'spring' ? 0x16a34a : 0x0284c7;
+                const rod = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.022, 0.022, 0.85, 8),
+                    new THREE.MeshStandardMaterial({ color: col })
+                );
+                rod.position.y = 0.45;
+                supGrp.add(rod);
+                if (node.support === 'spring') {
+                    const coil = new THREE.Mesh(
+                        new THREE.CylinderGeometry(pipeR * 0.85, pipeR * 0.85, 0.35, 14),
+                        new THREE.MeshStandardMaterial({ color: col, wireframe: true })
+                    );
+                    coil.position.y = 0.45;
+                    supGrp.add(coil);
+                }
+            }
+            pipeGroup.add(supGrp);
+        }
+
+        if (showLabels) {
+            const spr = createNodeLabelSprite(`Уз.${node.id}`, isSelNode);
+            spr.position.set(pt.x, pt.y + pipeR + 0.36, pt.z);
+            pipeGroup.add(spr);
+        }
+    });
+
+    // Отрисовка стрелок X/Y/Z на выбранном узле
+    if (uiState.selectedType === 'node') {
+        const selPt = nodePosMap.get(uiState.selectedId);
+        if (selPt) build3DGizmo(selPt);
+    } else {
+        while (gizmoGroup.children.length > 0) gizmoGroup.remove(gizmoGroup.children[0]);
+        gizmoArrowMeshes = [];
+    }
+}
+
+function animateLoop() {
+    requestAnimationFrame(animateLoop);
+    if (renderer && scene && camera) renderer.render(scene, camera);
+}
+
+// ============================================================================
+// ЭКСПОРТ ИНЖЕНЕРНОГО ОТЧЕТА (.TXT)
+// ============================================================================
+function generateReportText() {
+    const res = uiState.results;
+    if (!res) return 'Расчет еще не выполнен.';
+    const title = document.getElementById('project-name').value;
+    const norm = NORMATIVES[document.getElementById('normative-select').value];
+
+    let txt = '';
+    txt += '==================================================================================\n';
+    txt += '        РАСЧЕТНО-ПОЯСНИТЕЛЬНАЯ ЗАПИСКА (СТАРТ-ПРОФ ВЕБ — МКЭ ТРУБОПРОВОДОВ)\n';
+    txt += '==================================================================================\n';
+    txt += `Объект проектирования: ${title}\n`;
+    txt += `Нормативный документ:  ${norm.fullName}\n`;
+    txt += `Дата и время расчета:  ${new Date().toLocaleString('ru-RU')}\n`;
+    txt += `Узлов / Участков:      ${model.nodes.length} / ${model.segments.length}\n`;
+    txt += `Итоговый вердикт:      ${res.allPassed ? 'УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО' : 'ВНИМАНИЕ! ОБНАРУЖЕНЫ ПЕРЕГРУЖЕННЫЕ УЧАСТКИ'}\n`;
+    txt += '==================================================================================\n\n';
+
+    txt += '1. РЕЗУЛЬТАТЫ ПРОВЕРКИ ПРОЧНОСТИ УЧАСТКОВ ТРУБОПРОВОДА:\n';
+    txt += 'Уч. | Узлы    | Труба      | Коэф.i | σ_кольц | σ_прод  | σ_изг   | σ_экв   | [σ]     | Статус\n';
+    txt += '-------------------------------------------------------------------------------------------------\n';
+    res.segResults.forEach(s => {
+        txt += `${String(s.segId).padEnd(3)} | ${(`${s.n1}->${s.n2}`).padEnd(7)} | ${s.pipeLabel.padEnd(10)} | ${s.sifMax.toFixed(2).padEnd(6)} | ${s.sigma_hoop.toFixed(1).padStart(7)} | ${s.sigma_L1.toFixed(1).padStart(7)} | ${s.sigma_bend.toFixed(1).padStart(7)} | ${s.sigma_eq.toFixed(1).padStart(7)} | ${s.allow_MPa.toFixed(1).padStart(7)} | ${s.passed ? 'ОКЕЙ' : 'ПЕРЕГРУЗ'}\n`;
+    });
+
+    txt += '\n2. НАГРУЗКИ НА ОПОРЫ И ШТУЦЕРЫ ОБОРУДОВАНИЯ:\n';
+    txt += 'Узел | Тип опоры (ОСТ/ГОСТ)   | Fx (кН) | Fy (кН) | Fz (кН) | Mx (кНм) | My (кНм) | Mz (кНм)\n';
+    txt += '-----------------------------------------------------------------------------------------------\n';
+    res.reactions.forEach(r => {
+        txt += `${String(r.nodeId).padEnd(4)} | ${r.supportStd.padEnd(22)} | ${r.Fx.toFixed(2).padStart(7)} | ${r.Fy.toFixed(2).padStart(7)} | ${r.Fz.toFixed(2).padStart(7)} | ${r.Mx.toFixed(2).padStart(8)} | ${r.My.toFixed(2).padStart(8)} | ${r.Mz.toFixed(2).padStart(8)}\n`;
+    });
+
+    txt += '\n3. ПЕРЕМЕЩЕНИЯ УЗЛОВ В РАБОЧЕМ СОСТОЯНИИ (мм):\n';
+    txt += 'Узел |   ΔX (мм) |   ΔY (мм) |   ΔZ (мм) | Суммарное Δ (мм)\n';
+    txt += '------------------------------------------------------------\n';
+    res.displacements.forEach(d => {
+        txt += `${String(d.nodeId).padEnd(4)} | ${d.dx.toFixed(2).padStart(9)} | ${d.dy.toFixed(2).padStart(9)} | ${d.dz.toFixed(2).padStart(9)} | ${d.total.toFixed(2).padStart(16)}\n`;
+    });
+
+    return txt;
+}
+
+function openReportModal() {
+    document.getElementById('report-pre').textContent = generateReportText();
+    document.getElementById('report-modal').style.display = 'flex';
+}
+
+function closeReportModal() {
+    document.getElementById('report-modal').style.display = 'none';
+}
+
+function downloadReportTxt() {
+    const blob = new Blob([generateReportText()], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Отчет_СТАРТ_ПРОФ.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// ТОЧКА ВХОДА ПРИ ЗАГРУЗКЕ
+// ============================================================================
+window.onload = function() {
+    const branchPipeSel = document.getElementById('branch-pipe-select');
+    PIPE_CATALOG.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.label;
+        if (p.id === '159x4.5') opt.selected = true;
+        branchPipeSel.appendChild(opt);
+    });
+
+    initThreeJS();
+    loadPreset('u_loop');
+};
+</script>
+</body>
+</html>
