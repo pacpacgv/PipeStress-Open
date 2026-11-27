@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PIPESTRESS OPEN</title>
+    <title>PipeStress Open — САПР расчёта трубопроводов на прочность и жёсткость (МКЭ)</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -75,22 +75,50 @@
             align-items: center;
             justify-content: space-between;
             font-size: 12px;
+            gap: 8px;
         }
 
         .brand-box {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .brand-logo {
             background: #0284c7;
             color: #fff;
-            padding: 2px 6px;
-            border-radius: 3px;
+            padding: 2px 8px;
+            border-radius: 4px;
             font-weight: 700;
             font-size: 11px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.15s;
+        }
+
+        .header-btn:hover {
+            background: #0284c7;
+            border-color: #38bdf8;
         }
 
         .status-pill {
@@ -678,54 +706,166 @@
             background: #e2e8f0;
         }
 
-        .action-btn-primary {
-            background: var(--accent-blue);
-            color: #fff;
-            border-color: var(--accent-blue-dark);
-        }
-
-        .action-btn-primary:hover {
-            background: var(--accent-blue-dark);
-        }
-
-        /* MODAL */
+        /* MODALS */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.65);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 100;
             padding: 16px;
+            backdrop-filter: blur(2px);
         }
 
         .modal-window {
             background: #ffffff;
-            border-radius: 8px;
+            border-radius: 10px;
             border: 1px solid var(--border-light);
             width: 100%;
             max-width: 780px;
-            max-height: 85vh;
+            max-height: 90vh;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
         }
 
         .modal-header {
-            padding: 10px 14px;
+            padding: 11px 16px;
             background: #f8fafc;
             border-bottom: 1px solid var(--border-light);
             display: flex;
             align-items: center;
             justify-content: space-between;
             font-weight: 700;
+            font-size: 13px;
         }
 
         .modal-body {
-            padding: 14px;
+            padding: 16px;
             overflow-y: auto;
             flex: 1;
+        }
+
+        /* ONBOARDING SLIDER STYLES */
+        .onboarding-slide {
+            display: none;
+            animation: fadeInSlide 0.25s ease-out;
+        }
+
+        .onboarding-slide.active {
+            display: block;
+        }
+
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-hero-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .slide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .slide-feature-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .slide-feature-title {
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 4px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .slide-feature-desc {
+            color: #334155;
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+
+        .onboarding-footer {
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .slide-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .slide-dot.active {
+            width: 24px;
+            border-radius: 5px;
+            background: #0284c7;
+        }
+
+        .btn-nav {
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            color: #0f172a;
+            transition: 0.15s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-nav-primary {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0369a1;
+        }
+
+        .btn-nav-primary:hover {
+            background: #0369a1;
         }
 
         @media (max-width: 1024px) {
@@ -742,13 +882,23 @@
     <header class="app-header">
         <div class="title-bar">
             <div class="brand-box">
-                <span class="brand-logo">PIPESTRESS OPEN</span>
-                <span style="font-weight: 600;">САПР расчета трубопроводов на прочность и жесткость (МКЭ)</span>
+                <span class="brand-logo">PipeStress Open</span>
+                <span style="font-weight: 600;">САПР расчёта трубопроводов на прочность и жёсткость (МКЭ)</span>
                 <span id="normative-title-badge" style="background:#334155; padding:2px 7px; border-radius:3px; font-size:11px; color:#38bdf8;">ГОСТ 32388-2013</span>
             </div>
-            <div class="status-pill">
-                <span class="status-dot" id="solver-dot"></span>
-                <span id="solver-status-text">Расчет актуален</span>
+            <div class="header-actions">
+                <button class="header-btn" onclick="openOnboardingModal(0)" title="Открыть краткое руководство пользователя">
+                    <i class="fa-solid fa-circle-question" style="color:#38bdf8;"></i>
+                    <span>? Справка</span>
+                </button>
+                <button class="header-btn" onclick="openAboutModal()" title="Информация о лицензии MIT и отказе от ответственности">
+                    <i class="fa-solid fa-scale-balanced" style="color:#a7f3d0;"></i>
+                    <span>О программе / MIT</span>
+                </button>
+                <div class="status-pill">
+                    <span class="status-dot" id="solver-dot"></span>
+                    <span id="solver-status-text">Расчёт актуален</span>
+                </div>
             </div>
         </div>
 
@@ -768,9 +918,9 @@
                         <i class="fa-regular fa-floppy-disk" style="color:#16a34a;"></i>
                         <span>Сохранить</span>
                     </button>
-                    <button class="tool-btn" onclick="openReportModal()" title="Сформировать отчет по ГОСТ">
+                    <button class="tool-btn" onclick="openReportModal()" title="Сформировать текстовый отчёт">
                         <i class="fa-solid fa-file-lines" style="color:#475569;"></i>
-                        <span>Отчет .TXT</span>
+                        <span>Отчёт .TXT</span>
                     </button>
                 </div>
                 <div class="ribbon-label">Файл проекта</div>
@@ -804,7 +954,7 @@
                 <div class="ribbon-buttons">
                     <button class="tool-btn active" id="mode-select" onclick="setToolMode('select')" title="Выбор узлов и перемещение за стрелки X/Y/Z в 3D">
                         <i class="fa-solid fa-arrows-up-down-left-right" style="color:#0284c7;"></i>
-                        <span>3D-редактор</span>
+                        <span>Выбор / Gizmo</span>
                     </button>
                     <button class="tool-btn" id="mode-split" onclick="setToolMode('split')" title="Кликните по любой трубе в 3D, чтобы разбить участок и поставить узел/опору">
                         <i class="fa-solid fa-scissors" style="color:#d97706;"></i>
@@ -841,12 +991,12 @@
                 <div class="ribbon-label">Режим отображения</div>
             </div>
 
-            <!-- Group 5: Solver & Normative -->
+            <!-- Group 5: Solver -->
             <div class="ribbon-group">
                 <div class="ribbon-buttons">
                     <button class="btn-solve-main" onclick="runFEMSolver()">
                         <i class="fa-solid fa-play"></i>
-                        <span>РАСЧЕТ МКЭ</span>
+                        <span>РАСЧЁТ МКЭ</span>
                     </button>
                 </div>
                 <div class="ribbon-label">Вычислитель</div>
@@ -972,20 +1122,20 @@
                 <div class="results-tabs">
                     <div class="tab-list">
                         <button class="res-tab active" id="tab-stresses" onclick="switchResultsTab('stresses')">
-                            <i class="fa-solid fa-gauge-high" style="color:#0284c7; margin-right:4px;"></i>Напряжения в трубах и деталях
+                            <i class="fa-solid fa-gauge-high" style="color:#0284c7; margin-right:4px;"></i>1. Проверка прочности и напряжения
                         </button>
                         <button class="res-tab" id="tab-reactions" onclick="switchResultsTab('reactions')">
-                            <i class="fa-solid fa-anchor" style="color:#dc2626; margin-right:4px;"></i>Нагрузки на опоры и штуцеры
+                            <i class="fa-solid fa-anchor" style="color:#dc2626; margin-right:4px;"></i>2. Нагрузки на опоры (кН)
                         </button>
                         <button class="res-tab" id="tab-displacements" onclick="switchResultsTab('displacements')">
-                            <i class="fa-solid fa-arrows-up-down-left-right" style="color:#16a34a; margin-right:4px;"></i>Перемещения узлов
+                            <i class="fa-solid fa-arrows-up-down-left-right" style="color:#16a34a; margin-right:4px;"></i>3. Перемещения узлов (мм)
                         </button>
                         <button class="res-tab" id="tab-normative" onclick="switchResultsTab('normative')">
                             <i class="fa-solid fa-book" style="color:#7e22ce; margin-right:4px;"></i>Норматив и справочник ГОСТ/ОСТ
                         </button>
                     </div>
                     <div id="overall-gost-status" style="padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700;" class="status-ok">
-                        УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО
+                        ПРОЧНОСТЬ ОБЕСПЕЧЕНА
                     </div>
                 </div>
                 <div class="results-body" id="results-table-container">
@@ -1009,7 +1159,7 @@
             <!-- Global Project & Normative Parameters -->
             <div class="inspector-section" style="background:#f8fafc;">
                 <div class="section-title">
-                    <span><i class="fa-solid fa-industry" style="color:#475569; margin-right:4px;"></i>Общие параметры расчета</span>
+                    <span><i class="fa-solid fa-industry" style="color:#475569; margin-right:4px;"></i>Общие параметры расчёта</span>
                 </div>
 
                 <div class="field-group">
@@ -1018,7 +1168,7 @@
                 </div>
 
                 <div class="field-group">
-                    <label>Нормативный документ (Методика расчета)</label>
+                    <label>Нормативный документ (Методика расчёта)</label>
                     <select id="normative-select" onchange="onNormativeChange()">
                         <option value="gost32388">ГОСТ 32388-2013 (Технологические трубопроводы)</option>
                         <option value="rd10249">РД 10-249-98 (Паропроводы и гор. вода)</option>
@@ -1055,6 +1205,207 @@
         </aside>
     </div>
 
+    <!-- ONBOARDING MODAL (3-SLIDE INTERACTIVE QUICK-START GUIDE) -->
+    <div class="modal-backdrop" id="onboarding-modal">
+        <div class="modal-window" style="max-width:740px;">
+            <div class="modal-header" style="background:#0f172a; color:#f8fafc;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="brand-logo">PipeStress Open</span>
+                    <span>Быстрый старт: руководство по работе в 3D-САПР</span>
+                </div>
+                <button class="header-btn" onclick="closeOnboardingModal()">✕ Закрыть</button>
+            </div>
+            <div class="modal-body">
+                <!-- SLIDE 1: 3D Navigation & Gizmo Node Editing -->
+                <div class="onboarding-slide active" id="onboarding-slide-0">
+                    <div class="slide-hero-box">
+                        <svg width="88" height="88" viewBox="0 0 100 100" fill="none">
+                            <rect x="8" y="8" width="84" height="84" rx="14" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>
+                            <path d="M24 72 H48 V48 H76" stroke="#64748b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="48" cy="48" r="8" fill="#0284c7"/>
+                            <!-- X Red Arrow -->
+                            <line x1="48" y1="48" x2="82" y2="48" stroke="#ef4444" stroke-width="3.5"/>
+                            <polygon points="86,48 77,43 77,53" fill="#ef4444"/>
+                            <!-- Y Green Arrow -->
+                            <line x1="48" y1="48" x2="48" y2="16" stroke="#22c55e" stroke-width="3.5"/>
+                            <polygon points="48,12 43,21 53,21" fill="#22c55e"/>
+                            <!-- Z Blue Arrow -->
+                            <line x1="48" y1="48" x2="26" y2="70" stroke="#3b82f6" stroke-width="3.5"/>
+                            <polygon points="22,74 32,71 25,64" fill="#3b82f6"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:11px; font-weight:700; color:#0284c7; text-transform:uppercase; letter-spacing:0.5px;">Шаг 1 из 3 • Геометрия</div>
+                            <h3 style="font-size:16px; color:#0f172a; margin:3px 0 6px;">3D-навигация и редактирование узлов</h3>
+                            <p style="color:#334155; font-size:12px; line-height:1.45;">
+                                Управляйте камерой в 3D-пространстве и изменяйте конфигурацию трассы перетаскиванием узлов за цветные оси координат с мгновенным пересчётом МКЭ.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="slide-grid">
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-computer-mouse"></i> Управление камерой</div>
+                            <div class="slide-feature-desc">
+                                • <b>ЛКМ + движение:</b> вращение вокруг модели<br>
+                                • <b>ПКМ + движение:</b> панорамирование (сдвиг)<br>
+                                • <b>Колесо мыши:</b> плавное масштабирование<br>
+                                • Кнопки сверху: быстрые проекции (XZ, XY, YZ)
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-arrows-up-down-left-right" style="color:#ef4444;"></i> RGB-стрелки Gizmo (X / Y / Z)</div>
+                            <div class="slide-feature-desc">
+                                Кликните левой кнопкой по любому узлу трубы — появятся стрелки: <b style="color:#dc2626;">X (красная)</b>, <b style="color:#16a34a;">Y (зелёная)</b>, <b style="color:#2563eb;">Z (синяя)</b>. Потяните за стрелку, чтобы сдвинуть узел.
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-magnet" style="color:#0284c7;"></i> Шаговая привязка (Snap)</div>
+                            <div class="slide-feature-desc">
+                                В верхней панели выберите шаг привязки (от <b>0.05 м</b> до <b>1.00 м</b>). При перетаскивании узла в 3D координаты автоматически округляются до заданного шага, а расчёт обновляется в реальном времени.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 2: Topology, Supports & Standards -->
+                <div class="onboarding-slide" id="onboarding-slide-1">
+                    <div class="slide-hero-box" style="background:linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border-color:#ddd6fe;">
+                        <svg width="88" height="88" viewBox="0 0 100 100" fill="none">
+                            <rect x="8" y="8" width="84" height="84" rx="14" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+                            <line x1="18" y1="60" x2="82" y2="60" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+                            <line x1="50" y1="60" x2="50" y2="24" stroke="#7e22ce" stroke-width="6" stroke-linecap="round"/>
+                            <rect x="42" y="52" width="16" height="16" rx="3" fill="#9333ea"/>
+                            <circle cx="28" cy="68" r="5" fill="#0284c7"/>
+                            <line x1="20" y1="74" x2="36" y2="74" stroke="#0f172a" stroke-width="3"/>
+                            <rect x="66" y="51" width="14" height="18" fill="#dc2626"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:11px; font-weight:700; color:#7e22ce; text-transform:uppercase; letter-spacing:0.5px;">Шаг 2 из 3 • Топология и ГОСТ/ОСТ</div>
+                            <h3 style="font-size:16px; color:#0f172a; margin:3px 0 6px;">Топология сети, опоры и нормативы</h3>
+                            <p style="color:#334155; font-size:12px; line-height:1.45;">
+                                Разбивайте длинные пролёты для установки промежуточных опор, создавайте боковые ответвления и задавайте сортамент труб и марки сталей.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="slide-grid">
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-scissors" style="color:#d97706;"></i> Разбиение и ветвление</div>
+                            <div class="slide-feature-desc">
+                                • <b>«Разбить уч.» / «Делить»:</b> вставка узла на трубе для установки опоры.<br>
+                                • <b>«Ответвление»:</b> создание тройниковой врезки (ГОСТ 17376) от выбранного узла с автоматическим учётом коэффициента интенсификации напряжений.
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-anchor" style="color:#dc2626;"></i> Типы опор (ОСТ / Серии)</div>
+                            <div class="slide-feature-desc">
+                                В инспекторе справа назначаются:<br>
+                                • <b>Мёртвая (Анкер)</b> — Серия 4.903-10<br>
+                                • <b>Скользящая</b> — ОСТ 36-146-88<br>
+                                • <b>Направляющая</b> — ОСТ 36-146-88<br>
+                                • <b>Пружинная</b> — ОСТ 108.764.01
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-book" style="color:#0284c7;"></i> Сортамент и методики</div>
+                            <div class="slide-feature-desc">
+                                Выбор труб по <b>ГОСТ 8732-78 / 10704-91</b>, сталей (<b>Сталь 20, 09Г2С, 12Х18Н10Т, 15Х5М, AISI 304</b>) и норматива расчёта (<b>ГОСТ 32388-2013, РД 10-249-98, СП 36.13330.2012</b>).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 3: Stress Analysis & Reports -->
+                <div class="onboarding-slide" id="onboarding-slide-2">
+                    <div class="slide-hero-box" style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color:#bbf7d0;">
+                        <svg width="88" height="88" viewBox="0 0 100 100" fill="none">
+                            <rect x="8" y="8" width="84" height="84" rx="14" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+                            <defs>
+                                <linearGradient id="stressGrad" x1="20" y1="50" x2="80" y2="50" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#2563eb"/>
+                                    <stop offset="50%" stop-color="#22c55e"/>
+                                    <stop offset="100%" stop-color="#ef4444"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M22 65 Q50 22 78 65" stroke="url(#stressGrad)" stroke-width="8" stroke-linecap="round" fill="none"/>
+                            <rect x="22" y="74" width="56" height="8" rx="4" fill="url(#stressGrad)"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:11px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:0.5px;">Шаг 3 из 3 • Анализ результатов</div>
+                            <h3 style="font-size:16px; color:#0f172a; margin:3px 0 6px;">Анализ НДС (МКЭ) и выгрузка отчётов</h3>
+                            <p style="color:#334155; font-size:12px; line-height:1.45;">
+                                Оценивайте запас прочности на цветовой 3D-карте напряжений, проверяйте нагрузки на опоры и сохраняйте расчётную документацию.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="slide-grid">
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-fire" style="color:#dc2626;"></i> Режимы 3D-визуализации</div>
+                            <div class="slide-feature-desc">
+                                Переключайте вкладки в ленте:<br>
+                                • <b>Геометрия:</b> конструктивный вид<br>
+                                • <b>Напряжения (МПа):</b> цветовая эпюра σ<sub>экв</sub> с учётом коэф. Кармана<br>
+                                • <b>Деформации (мм):</b> прогибы и тепловое расширение с масштабом до 150x
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-table" style="color:#0284c7;"></i> Таблицы результатов</div>
+                            <div class="slide-feature-desc">
+                                В нижней панели доступны 3 таблицы:<br>
+                                1. Проверка прочности участков (σ<sub>экв</sub> ≤ [σ])<br>
+                                2. Нагрузки на опоры и штуцеры (Fx, Fy, Fz)<br>
+                                3. Линейные и угловые перемещения узлов
+                            </div>
+                        </div>
+                        <div class="slide-feature-card">
+                            <div class="slide-feature-title"><i class="fa-solid fa-file-export" style="color:#16a34a;"></i> Сохранение и отчёт .TXT</div>
+                            <div class="slide-feature-desc">
+                                Используйте <b>«Сохранить»</b> / <b>«Открыть»</b> для обмена расчётными схемами в формате <code>.json</code> и кнопку <b>«Отчёт .TXT»</b> для выгрузки готовой пояснительной записки.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="onboarding-footer">
+                <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#334155; cursor:pointer;">
+                    <input type="checkbox" id="chk-dont-show-onboarding" checked>
+                    <span>Больше не показывать при запуске</span>
+                </label>
+
+                <div class="slide-dots">
+                    <button class="slide-dot active" id="dot-0" onclick="goToOnboardingSlide(0)" title="Слайд 1"></button>
+                    <button class="slide-dot" id="dot-1" onclick="goToOnboardingSlide(1)" title="Слайд 2"></button>
+                    <button class="slide-dot" id="dot-2" onclick="goToOnboardingSlide(2)" title="Слайд 3"></button>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-nav" id="btn-slide-prev" onclick="changeOnboardingSlide(-1)" disabled>← Назад</button>
+                    <button class="btn-nav btn-nav-primary" id="btn-slide-next" onclick="changeOnboardingSlide(1)">Далее →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT / MIT LICENSE MODAL -->
+    <div class="modal-backdrop" id="about-modal">
+        <div class="modal-window" style="max-width:560px;">
+            <div class="modal-header">
+                <span><i class="fa-solid fa-scale-balanced" style="color:#0284c7; margin-right:6px;"></i>О программе PipeStress Open (Лицензия MIT)</span>
+                <button class="tool-btn-sm" onclick="closeAboutModal()">✕</button>
+            </div>
+            <div class="modal-body" style="line-height:1.5; color:#1e293b;">
+                <p style="margin-bottom:8px;">
+                    <b>PipeStress Open</b> — свободное программное обеспечение с открытым исходным кодом для статического расчёта пространственных трубопроводных систем методом конечных элементов (6 степеней свободы на узел).
+                </p>
+                <div style="background:#fef3c7; border-left:4px solid #d97706; padding:8px 10px; border-radius:0 4px 4px 0; margin-bottom:10px; font-size:11.5px;">
+                    <b>Отказ от ответственности (Disclaimer):</b><br>
+                    Программа распространяется по лицензии <b>MIT «КАК ЕСТЬ» (AS IS)</b> без каких-либо гарантий. Предназначена для предварительной инженерной оценки напряжённо-деформированного состояния (НДС) и обучения. При проектировании опасных производственных объектов результаты подлежат обязательной проверке сертифицированным расчётным комплексом.
+                </div>
+                <pre class="mono" style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px; border-radius:4px; font-size:10.5px; white-space:pre-wrap; color:#475569;">MIT License — Copyright (c) 2026 PipeStress Open Contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.</pre>
+            </div>
+        </div>
+    </div>
+
     <!-- SPLIT SEGMENT MODAL -->
     <div class="modal-backdrop" id="split-modal">
         <div class="modal-window" style="max-width:420px;">
@@ -1083,7 +1434,7 @@
                         <option value="sliding" selected>Скользящая опора — ОСТ 36-146-88 тип КХ/ТП</option>
                         <option value="guide">Направляющая опора — ОСТ 36-146-88</option>
                         <option value="spring">Пружинная подвеска — ОСТ 108.764.01</option>
-                        <option value="anchor">Мертвая опора — Серия 4.903-10 вып. 4</option>
+                        <option value="anchor">Мёртвая опора — Серия 4.903-10 вып. 4</option>
                     </select>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
@@ -1126,7 +1477,7 @@
                 <div class="field-group">
                     <label>Опора на конце ответвления</label>
                     <select id="branch-end-support">
-                        <option value="anchor" selected>Мертвая опора / Штуцер (Анкер)</option>
+                        <option value="anchor" selected>Мёртвая опора / Штуцер (Анкер)</option>
                         <option value="spring">Пружинная подвеска (ОСТ 108.764.01)</option>
                         <option value="none">Свободный конец (Заглушка ГОСТ 17379)</option>
                     </select>
@@ -1143,7 +1494,7 @@
     <div class="modal-backdrop" id="report-modal">
         <div class="modal-window">
             <div class="modal-header">
-                <span><i class="fa-solid fa-file-contract" style="color:#0284c7; margin-right:6px;"></i>Расчетно-пояснительная записка (PIPESTRESS OPENФ)</span>
+                <span><i class="fa-solid fa-file-contract" style="color:#0284c7; margin-right:6px;"></i>Расчётно-пояснительная записка (PipeStress Open)</span>
                 <div style="display:flex; gap:6px;">
                     <button class="tool-btn-sm active" onclick="downloadReportTxt()"><i class="fa-solid fa-download"></i> Скачать .TXT</button>
                     <button class="tool-btn-sm" onclick="closeReportModal()">Закрыть</button>
@@ -1158,17 +1509,16 @@
 <script>
 /**
  * ============================================================================
- * PIPESTRESS OPEN ВЕБ — ПОЛНОФУНКЦИОНАЛЬНЫЙ САПР ТРУБОПРОВОДОВ (МКЭ + 3D-РЕДАКТОР)
+ * PIPESTRESS OPEN — OPEN-SOURCE 3D CAD & FEM PIPE STRESS ANALYSIS ENGINE
+ * License: MIT
  * ============================================================================
  */
 
-// 1. СПРАВОЧНИК СОРТАМЕНТА СТАЛЬНЫХ ТРУБ (ГОСТ 8732-78 / ГОСТ 10704-91 / ГОСТ 9941-81)
+// 1. СПРАВОЧНИК СОРТАМЕНТА СТАЛЬНЫХ ТРУБ (ГОСТ 8732-78 / ГОСТ 10704-91)
 const PIPE_CATALOG = [
     { id: '57x3.5',  dn: 50,  Do: 57,  t: 3.5, std: 'ГОСТ 8732-78',  label: 'Ду50 — Ø57×3.5 мм (ГОСТ 8732-78)' },
-    { id: '76x3.5',  dn: 65,  Do: 76,  t: 3.5, std: 'ГОСТ 8732-78',  label: 'Ду65 — Ø76×3.5 мм (ГОСТ 8732-78)' },
     { id: '89x4.0',  dn: 80,  Do: 89,  t: 4.0, std: 'ГОСТ 8732-78',  label: 'Ду80 — Ø89×4.0 мм (ГОСТ 8732-78)' },
     { id: '108x4.0', dn: 100, Do: 108, t: 4.0, std: 'ГОСТ 8732-78',  label: 'Ду100 — Ø108×4.0 мм (ГОСТ 8732-78)' },
-    { id: '133x4.5', dn: 125, Do: 133, t: 4.5, std: 'ГОСТ 8732-78',  label: 'Ду125 — Ø133×4.5 мм (ГОСТ 8732-78)' },
     { id: '159x4.5', dn: 150, Do: 159, t: 4.5, std: 'ГОСТ 8732-78',  label: 'Ду150 — Ø159×4.5 мм (ГОСТ 8732-78)' },
     { id: '219x6.0', dn: 200, Do: 219, t: 6.0, std: 'ГОСТ 8732-78',  label: 'Ду200 — Ø219×6.0 мм (ГОСТ 8732-78)' },
     { id: '273x7.0', dn: 250, Do: 273, t: 7.0, std: 'ГОСТ 10704-91', label: 'Ду250 — Ø273×7.0 мм (ГОСТ 10704-91)' },
@@ -1233,71 +1583,70 @@ const MATERIALS_DB = {
             [400, 184, 12.9, 132],
             [500, 173, 13.3, 108]
         ]
+    },
+    'aisi304': {
+        name: 'AISI 304 (ASTM A312)',
+        rho: 7930,
+        poisson: 0.3,
+        table: [
+            [20,  195, 16.6, 138],
+            [100, 190, 17.0, 132],
+            [200, 183, 17.4, 124],
+            [300, 176, 17.8, 116],
+            [400, 168, 18.2, 108],
+            [500, 159, 18.6, 100]
+        ]
     }
 };
 
 // 3. ТИПЫ ОПОР ПО ОСТ / ГОСТ / СЕРИЯМ
 const SUPPORT_STANDARDS = {
     'none': {
-        label: 'Без опоры (Свободный узел)',
+        label: 'Нет (Свободный узел)',
         short: '—',
         std: 'Свободный узел',
         badgeClass: '',
         desc: 'Все 6 степеней свободы свободны.'
     },
     'anchor': {
-        label: 'Мертвая опора — Серия 4.903-10 вып. 4 / ОСТ 36-146-88',
-        short: 'Мертвая (Анкер)',
+        label: 'Мёртвая / Анкер — Серия 4.903-10 вып. 4 / ОСТ 36-146-88',
+        short: 'Мёртвая (Анкер)',
         std: 'Серия 4.903-10 вып. 4',
         badgeClass: 'badge-anchor',
-        desc: 'Полное жесткое защемление: запрет Ux, Uy, Uz и поворотов Rx, Ry, Rz.'
+        desc: 'Полное жёсткое защемление: запрет Ux, Uy, Uz и поворотов Rx, Ry, Rz.'
     },
     'sliding': {
-        label: 'Скользящая опора — ОСТ 36-146-88 тип КХ/ТП',
+        label: 'Скользящая ОСТ 36-146-88 (тип КХ/ТП)',
         short: 'Скользящая (ОСТ)',
         std: 'ОСТ 36-146-88 КХ/ТП',
         badgeClass: 'badge-sliding',
-        desc: 'Запрет вертикального смещения вниз (Uy), свобода вдоль и поперек трассы с учетом трения.'
+        desc: 'Запрет вертикального смещения вниз (Uy), свобода вдоль и поперёк трассы с учётом трения.'
     },
     'guide': {
-        label: 'Направляющая хомутовая — ОСТ 36-146-88 / Серия 4.903-10 вып. 5',
+        label: 'Направляющая ОСТ 36-146-88 / Серия 4.903-10 вып. 5',
         short: 'Направляющая',
         std: 'ОСТ 36-146-88 (Напр.)',
         badgeClass: 'badge-guide',
         desc: 'Запрет вертикального (Uy) и бокового поперечного (Uz) смещений; свободное осевое скольжение.'
     },
     'spring': {
-        label: 'Пружинная подвеска/опора — ОСТ 108.764.01 / ОСТ 24.125.109',
+        label: 'Пружинная ОСТ 108.764.01 / ОСТ 24.125.109',
         short: 'Пружинная (ОСТ)',
         std: 'ОСТ 108.764.01',
         badgeClass: 'badge-spring',
-        desc: 'Упругая вертикальная связь с заданной жесткостью пружины (кН/м).'
-    },
-    'rod': {
-        label: 'Жесткая подвеска (тяга) — ОСТ 34-10-723',
-        short: 'Жесткая тяга',
-        std: 'ОСТ 34-10-723',
-        badgeClass: 'badge-sliding',
-        desc: 'Запрет вертикального перемещения Uy, свободные повороты и горизонтальные сдвиги.'
-    },
-    'nozzle': {
-        label: 'Штуцер аппарата / насоса (Упруго-податливый)',
-        short: 'Штуцер оборуд.',
-        std: 'ГОСТ 32388 Прил. Ж',
-        badgeClass: 'badge-anchor',
-        desc: 'Учет допускаемых нагрузок на патрубки центробежных насосов и аппаратов.'
+        desc: 'Упругая вертикальная связь с заданной жёсткостью пружины (кН/м).'
     }
 };
 
 // 4. ДЕТАЛИ УЗЛОВ ПО ГОСТ
 const NODE_FITTINGS = {
-    'auto':    { label: 'Автоматически (Отвод R=1.5DN / Тройник)', factor: 1.0 },
+    'auto':    { label: 'Прямой / Отвод крутоизогнутый ГОСТ 17375 (авто)', factor: 1.0 },
     'bend15':  { label: 'Отвод крутоизогнутый R=1.5DN (ГОСТ 17375-2001)', rMult: 1.5 },
     'bend10':  { label: 'Отвод крутоизогнутый R=1.0DN (ГОСТ 30753-2001)', rMult: 1.0 },
     'bend30':  { label: 'Отвод гнутый R=3.0DN (ГОСТ 24950-81)', rMult: 3.0 },
     'tee_st':  { label: 'Тройник штампованный (ГОСТ 17376-2001)', isTee: true },
     'tee_w':   { label: 'Тройник сварной с накладкой (ОСТ 34-10-762)', isTee: true },
-    'valve':   { label: 'Задвижка клиновая / Арматура (масса + жесткость)', isValve: true },
+    'valve':   { label: 'Задвижка клиновая / Арматура (масса + жёсткость)', isValve: true },
     'cap':     { label: 'Заглушка эллиптическая (ГОСТ 17379-2001)', isCap: true }
 };
 
@@ -1305,14 +1654,14 @@ const NODE_FITTINGS = {
 const NORMATIVES = {
     'gost32388': {
         name: 'ГОСТ 32388-2013',
-        fullName: 'ГОСТ 32388-2013 «Трубопроводы технологические. Нормы и методы расчета на прочность, вибрацию и сейсмические воздействия»',
+        fullName: 'ГОСТ 32388-2013 «Трубопроводы технологические. Нормы и методы расчёта на прочность, вибрацию и сейсмические воздействия»',
         allowMult: 1.0,
         rangeMult: 1.15,
         desc: 'Основной стандарт для технологических трубопроводов нефтеперерабатывающей, химической и газовой промышленности.'
     },
     'rd10249': {
         name: 'РД 10-249-98',
-        fullName: 'РД 10-249-98 «Нормы расчета на прочность стационарных котлов и трубопроводов пара и горячей воды»',
+        fullName: 'РД 10-249-98 «Нормы расчёта на прочность стационарных котлов и трубопроводов пара и горячей воды»',
         allowMult: 0.95,
         rangeMult: 1.10,
         desc: 'Применяется для паропроводов и трубопроводов горячей воды ТЭС и котельных.'
@@ -1322,16 +1671,84 @@ const NORMATIVES = {
         fullName: 'СП 36.13330.2012 «Магистральные трубопроводы» (Актуализированная редакция СНиП 2.05.06-85*)',
         allowMult: 1.08,
         rangeMult: 1.25,
-        desc: 'Расчет линейной части и обвязки магистральных газо- и нефтепроводов.'
+        desc: 'Расчёт линейной части и обвязки магистральных газо- и нефтепроводов.'
     }
 };
+
+// ============================================================================
+// ONBOARDING MODAL LOGIC (3 SLIDES + LOCALSTORAGE)
+// ============================================================================
+const ONBOARDING_STORAGE_KEY = 'pipestress_open_onboarding_done';
+let currentOnboardingSlide = 0;
+const TOTAL_ONBOARDING_SLIDES = 3;
+
+function initOnboarding() {
+    try {
+        const isDone = localStorage.getItem(ONBOARDING_STORAGE_KEY);
+        if (!isDone) {
+            openOnboardingModal(0);
+        }
+    } catch (e) {
+        openOnboardingModal(0);
+    }
+}
+
+function openOnboardingModal(slideIdx = 0) {
+    goToOnboardingSlide(slideIdx);
+    document.getElementById('onboarding-modal').style.display = 'flex';
+}
+
+function closeOnboardingModal() {
+    const dontShow = document.getElementById('chk-dont-show-onboarding').checked;
+    try {
+        if (dontShow) {
+            localStorage.setItem(ONBOARDING_STORAGE_KEY, 'true');
+        } else {
+            localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+        }
+    } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+    }
+    document.getElementById('onboarding-modal').style.display = 'none';
+}
+
+function goToOnboardingSlide(idx) {
+    currentOnboardingSlide = Math.max(0, Math.min(TOTAL_ONBOARDING_SLIDES - 1, idx));
+    for (let i = 0; i < TOTAL_ONBOARDING_SLIDES; i++) {
+        document.getElementById(`onboarding-slide-${i}`).classList.toggle('active', i === currentOnboardingSlide);
+        document.getElementById(`dot-${i}`).classList.toggle('active', i === currentOnboardingSlide);
+    }
+    document.getElementById('btn-slide-prev').disabled = currentOnboardingSlide === 0;
+    const nextBtn = document.getElementById('btn-slide-next');
+    if (currentOnboardingSlide === TOTAL_ONBOARDING_SLIDES - 1) {
+        nextBtn.textContent = 'Начать работу ✓';
+    } else {
+        nextBtn.textContent = 'Далее →';
+    }
+}
+
+function changeOnboardingSlide(delta) {
+    if (currentOnboardingSlide + delta >= TOTAL_ONBOARDING_SLIDES) {
+        closeOnboardingModal();
+    } else {
+        goToOnboardingSlide(currentOnboardingSlide + delta);
+    }
+}
+
+function openAboutModal() {
+    document.getElementById('about-modal').style.display = 'flex';
+}
+
+function closeAboutModal() {
+    document.getElementById('about-modal').style.display = 'none';
+}
 
 // ============================================================================
 // ГЛОБАЛЬНОЕ СОСТОЯНИЕ МОДЕЛИ (ГРАФ: УЗЛЫ + УЧАСТКИ С ВЕТКАМИ)
 // ============================================================================
 let model = {
-    nodes: [],     // { id, x, y, z, support, springK, fitting, branchName }
-    segments: []   // { id, n1, n2, branch, pipeId, matKey, temp, pressure, fluidRho, insulThick, insulRho, weldPhi }
+    nodes: [],
+    segments: []
 };
 
 let uiState = {
@@ -1366,19 +1783,17 @@ function loadPreset(key) {
             model.segments.push(createDefaultSegment(i + 1, model.nodes[i].id, model.nodes[i + 1].id, 'Ветка 1 (Магистраль)', '219x6.0', 'steel20', 250, 1.6, 12));
         }
     } else if (key === 'tee_pump') {
-        document.getElementById('project-name').value = 'Коллектор с тройником и ответвлением на насос';
+        document.getElementById('project-name').value = 'Коллектор с тройником и ответвлением';
         model.nodes = [
             { id: 1, x: -6.0, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
             { id: 2, x: -2.0, y: 0.0, z: 0.0, support: 'sliding', springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
             { id: 3, x:  1.0, y: 0.0, z: 0.0, support: 'none',    springK: 50, fitting: 'tee_st', branchName: 'Ветка 1 (Коллектор)' },
             { id: 4, x:  4.5, y: 0.0, z: 0.0, support: 'guide',   springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
             { id: 5, x:  7.5, y: 0.0, z: 0.0, support: 'anchor',  springK: 50, fitting: 'auto',   branchName: 'Ветка 1 (Коллектор)' },
-            // Ветка 2 — ответвление от узла 3 (тройник)
             { id: 6, x:  1.0, y: 0.0, z: 2.5, support: 'spring',  springK: 45, fitting: 'bend15', branchName: 'Ветка 2 (Ответвление)' },
-            { id: 7, x:  1.0, y: -1.5,z: 2.5, support: 'valve',   springK: 45, fitting: 'valve',  branchName: 'Ветка 2 (Ответвление)' },
-            { id: 8, x:  1.0, y: -1.5,z: 4.5, support: 'nozzle',  springK: 45, fitting: 'auto',   branchName: 'Ветка 2 (Ответвление)' }
+            { id: 7, x:  1.0, y: -1.5,z: 2.5, support: 'none',    springK: 45, fitting: 'valve',  branchName: 'Ветка 2 (Ответвление)' },
+            { id: 8, x:  1.0, y: -1.5,z: 4.5, support: 'anchor',  springK: 45, fitting: 'auto',   branchName: 'Ветка 2 (Ответвление)' }
         ];
-        model.nodes[6].support = 'none';
         model.segments = [
             createDefaultSegment(1, 1, 2, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
             createDefaultSegment(2, 2, 3, 'Ветка 1 (Коллектор)',   '273x7.0', '09g2s', 180, 1.6, 950),
@@ -1441,8 +1856,7 @@ function createDefaultSegment(id, n1, n2, branch, pipeId, matKey, temp, pressure
         temp: temp !== undefined ? temp : 200,
         pressure: pressure !== undefined ? pressure : 1.6,
         fluidRho: fluidRho !== undefined ? fluidRho : 12,
-        insulThick: 50,   // мм
-        insulRho: 120,    // кг/м³
+        insulWeight: 18,  // кг/м
         weldPhi: 0.9
     };
 }
@@ -1452,8 +1866,9 @@ function createDefaultSegment(id, n1, n2, branch, pipeId, matKey, temp, pressure
 // ============================================================================
 function saveProjectJson() {
     const payload = {
-        software: 'PIPESTRESS OPENF-WEB',
-        version: '5.0',
+        software: 'PipeStress Open',
+        license: 'MIT',
+        version: '1.0.0',
         projectName: document.getElementById('project-name').value,
         normative: document.getElementById('normative-select').value,
         tempAmbient: parseFloat(document.getElementById('temp-ambient').value) || 20,
@@ -1523,7 +1938,6 @@ function getNodeDegree(nodeId) {
     return model.segments.filter(s => s.n1 === nodeId || s.n2 === nodeId).length;
 }
 
-// Разбиение участка на два с вставкой промежуточного узла (для опор или ответвлений)
 function splitSegmentAtRatio(segId, ratio, supportType = 'none') {
     const segIdx = model.segments.findIndex(s => s.id === segId);
     if (segIdx === -1) return null;
@@ -1546,11 +1960,9 @@ function splitSegmentAtRatio(segId, ratio, supportType = 'none') {
         branchName: seg.branch
     };
 
-    // Вставляем узел в массив рядом с n1
     const n1Idx = model.nodes.findIndex(n => n.id === n1.id);
     model.nodes.splice(n1Idx + 1, 0, newNode);
 
-    // Заменяем исходный участок на два: (n1 -> newNode) и (newNode -> n2)
     const seg1 = { ...seg, id: seg.id, n1: n1.id, n2: newNodeId };
     const seg2 = { ...seg, id: getNextSegmentId(), n1: newNodeId, n2: n2.id };
     model.segments.splice(segIdx, 1, seg1, seg2);
@@ -1614,12 +2026,10 @@ function confirmSplitSegment() {
     closeSplitModal();
 }
 
-// Добавление нового узла в конец активной ветки
 function appendNodeToActiveBranch() {
     let baseNode = uiState.selectedType === 'node' ? getNodeById(uiState.selectedId) : model.nodes[model.nodes.length - 1];
     if (!baseNode) baseNode = model.nodes[model.nodes.length - 1];
 
-    // Находим направление предыдущего участка для естественного продолжения
     const incSeg = model.segments.find(s => s.n2 === baseNode.id) || model.segments[model.segments.length - 1];
     let dx = 2.0, dy = 0.0, dz = 0.0;
     if (incSeg) {
@@ -1659,7 +2069,6 @@ function appendNodeToActiveBranch() {
     runFEMSolver();
 }
 
-// Создание бокового ответвления (тройника) от выбранного узла
 function openBranchModal() {
     let baseNode = uiState.selectedType === 'node' ? getNodeById(uiState.selectedId) : null;
     if (!baseNode) {
@@ -1690,7 +2099,6 @@ function confirmAddBranch() {
     const pipeId = document.getElementById('branch-pipe-select').value;
     const endSup = document.getElementById('branch-end-support').value;
 
-    // Помечаем узел врезки как тройник
     baseNode.fitting = 'tee_st';
 
     const existingBranches = new Set(model.nodes.map(n => n.branchName));
@@ -1719,8 +2127,7 @@ function confirmAddBranch() {
         temp: refSeg ? refSeg.temp : 200,
         pressure: refSeg ? refSeg.pressure : 1.6,
         fluidRho: refSeg ? refSeg.fluidRho : 12,
-        insulThick: refSeg ? refSeg.insulThick : 50,
-        insulRho: refSeg ? refSeg.insulRho : 120,
+        insulWeight: refSeg ? refSeg.insulWeight : 18,
         weldPhi: refSeg ? refSeg.weldPhi : 0.9
     });
 
@@ -1740,7 +2147,6 @@ function deleteSelectedElement() {
         const targetId = uiState.selectedId;
         const incSegs = model.segments.filter(s => s.n1 === targetId || s.n2 === targetId);
 
-        // Если промежуточный узел соединяет ровно 2 участка одной ветки — сшиваем их обратно
         if (incSegs.length === 2) {
             const sA = incSegs[0], sB = incSegs[1];
             const other1 = sA.n1 === targetId ? sA.n2 : sA.n1;
@@ -1749,11 +2155,10 @@ function deleteSelectedElement() {
             model.segments.push({ ...sA, n1: other1, n2: other2 });
             model.nodes = model.nodes.filter(n => n.id !== targetId);
         } else if (incSegs.length === 1) {
-            // Концевой узел ветки
             model.segments = model.segments.filter(s => s.id !== incSegs[0].id);
             model.nodes = model.nodes.filter(n => n.id !== targetId);
         } else {
-            return; // Тройниковый узел с 3+ связями не удаляем напрямую
+            return;
         }
     } else if (uiState.selectedType === 'segment') {
         const seg = getSegmentById(uiState.selectedId);
@@ -1844,7 +2249,6 @@ function renderProjectTree() {
     container.innerHTML = '';
     document.getElementById('tree-stats').textContent = `${model.nodes.length} узл. / ${model.segments.length} уч.`;
 
-    // Группируем по веткам
     const branches = {};
     model.nodes.forEach(n => {
         const b = n.branchName || 'Ветка 1';
@@ -1889,13 +2293,12 @@ function renderProjectTree() {
             `;
             box.appendChild(row);
 
-            // Исходящие участки из этого узла в рамках этой ветки
             const outSegs = group.segments.filter(s => s.n1 === node.id);
             outSegs.forEach(seg => {
                 const n2 = getNodeById(seg.n2);
                 const len = n2 ? Math.hypot(n2.x - node.x, n2.y - node.y, n2.z - node.z) : 0;
                 const isSegSel = uiState.selectedType === 'segment' && uiState.selectedId === seg.id;
-                const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+                const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[4];
 
                 const sRow = document.createElement('div');
                 sRow.className = `tree-item tree-seg-item ${isSegSel ? 'selected' : ''}`;
@@ -1921,6 +2324,8 @@ function renderInspectorPanel() {
         if (!node) return;
         lbl.textContent = `Узел №${node.id}`;
         const supInfo = SUPPORT_STANDARDS[node.support] || SUPPORT_STANDARDS.none;
+        const adjSeg = model.segments.find(s => s.n1 === node.id || s.n2 === node.id) || model.segments[0];
+        const matProps = adjSeg ? getSegmentMaterialProps(adjSeg) : null;
 
         area.innerHTML = `
             <div class="inspector-section">
@@ -1956,12 +2361,12 @@ function renderInspectorPanel() {
 
                 ${node.support === 'spring' ? `
                 <div class="field-group">
-                    <label>Жесткость пружинного блока (кН/м)</label>
+                    <label>Жёсткость пружинного блока (кН/м)</label>
                     <input type="number" step="5" min="1" value="${node.springK || 50}" onchange="updateNodeProp(${node.id}, 'springK', parseFloat(this.value))">
                 </div>` : ''}
 
                 <div class="field-group">
-                    <label>Соединительная деталь / Арматура в узле</label>
+                    <label>Соединительная деталь / Элемент в узле</label>
                     <select onchange="updateNodeProp(${node.id}, 'fitting', this.value)">
                         ${Object.entries(NODE_FITTINGS).map(([k, v]) => `<option value="${k}" ${node.fitting === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                     </select>
@@ -1976,6 +2381,63 @@ function renderInspectorPanel() {
                     </button>
                 </div>
             </div>
+
+            ${adjSeg ? `
+            <div class="inspector-section">
+                <div class="section-title">
+                    <span><i class="fa-solid fa-pipe-section" style="color:#0284c7; margin-right:4px;"></i>Сортамент, сталь и нагрузки (Уч. №${adjSeg.id})</span>
+                </div>
+                <div class="field-group">
+                    <label>Сортамент трубы (ГОСТ 8732-78 / 10704-91)</label>
+                    <select onchange="updateSegmentProp(${adjSeg.id}, 'pipeId', this.value)">
+                        ${PIPE_CATALOG.map(p => `<option value="${p.id}" ${adjSeg.pipeId === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Марка стали (ГОСТ / ASTM)</label>
+                    <select onchange="updateSegmentProp(${adjSeg.id}, 'matKey', this.value)">
+                        ${Object.entries(MATERIALS_DB).map(([k, v]) => `<option value="${k}" ${adjSeg.matKey === k ? 'selected' : ''}>${v.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Температура T (°C)</label>
+                        <input type="number" step="10" value="${adjSeg.temp}" onchange="updateSegmentProp(${adjSeg.id}, 'temp', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Давление P (МПа)</label>
+                        <input type="number" step="0.1" min="0" value="${adjSeg.pressure}" onchange="updateSegmentProp(${adjSeg.id}, 'pressure', parseFloat(this.value))">
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label>Плотн. среды (кг/м³)</label>
+                        <input type="number" step="10" min="0" value="${adjSeg.fluidRho}" onchange="updateSegmentProp(${adjSeg.id}, 'fluidRho', parseFloat(this.value))">
+                    </div>
+                    <div class="field-group">
+                        <label>Вес изоляции (кг/м)</label>
+                        <input type="number" step="2" min="0" value="${adjSeg.insulWeight}" onchange="updateSegmentProp(${adjSeg.id}, 'insulWeight', parseFloat(this.value))">
+                    </div>
+                </div>
+                ${matProps ? `
+                <div class="form-grid-3">
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">E(T)</div>
+                        <div class="prop-readonly-val">${matProps.E_GPa.toFixed(0)} ГПа</div>
+                    </div>
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">α(T)</div>
+                        <div class="prop-readonly-val">${matProps.alpha_e6.toFixed(1)}e-6</div>
+                    </div>
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">[σ](T)</div>
+                        <div class="prop-readonly-val" style="color:#16a34a;">${matProps.allow_MPa.toFixed(0)} МПа</div>
+                    </div>
+                </div>` : ''}
+                <button class="action-btn-full" onclick="applySegmentParamsToAll(${adjSeg.id})">
+                    <i class="fa-solid fa-copy" style="color:#0284c7;"></i> Применить ко всей трассе
+                </button>
+            </div>` : ''}
         `;
     } else if (uiState.selectedType === 'segment') {
         const seg = getSegmentById(uiState.selectedId);
@@ -2000,7 +2462,7 @@ function renderInspectorPanel() {
                 </div>
 
                 <div class="field-group">
-                    <label>Марка стали (ГОСТ / ТУ)</label>
+                    <label>Марка стали (ГОСТ / ASTM)</label>
                     <select onchange="updateSegmentProp(${seg.id}, 'matKey', this.value)">
                         ${Object.entries(MATERIALS_DB).map(([k, v]) => `<option value="${k}" ${seg.matKey === k ? 'selected' : ''}>${v.name}</option>`).join('')}
                     </select>
@@ -2023,19 +2485,23 @@ function renderInspectorPanel() {
                         <input type="number" step="10" min="0" value="${seg.fluidRho}" onchange="updateSegmentProp(${seg.id}, 'fluidRho', parseFloat(this.value))">
                     </div>
                     <div class="field-group">
-                        <label>Толщ. изоляции (мм)</label>
-                        <input type="number" step="10" min="0" value="${seg.insulThick}" onchange="updateSegmentProp(${seg.id}, 'insulThick', parseFloat(this.value))">
+                        <label>Вес изоляции (кг/м)</label>
+                        <input type="number" step="2" min="0" value="${seg.insulWeight}" onchange="updateSegmentProp(${seg.id}, 'insulWeight', parseFloat(this.value))">
                     </div>
                 </div>
 
-                <div class="form-grid-2">
+                <div class="form-grid-3">
                     <div class="prop-readonly-box">
                         <div class="prop-readonly-label">Модуль E(T)</div>
-                        <div class="prop-readonly-val">${matProps.E_GPa.toFixed(1)} ГПа</div>
+                        <div class="prop-readonly-val">${matProps.E_GPa.toFixed(0)} ГПа</div>
                     </div>
                     <div class="prop-readonly-box">
-                        <div class="prop-readonly-label">Допускаемое [σ]</div>
-                        <div class="prop-readonly-val" style="color:#16a34a;">${matProps.allow_MPa.toFixed(1)} МПа</div>
+                        <div class="prop-readonly-label">α(T)</div>
+                        <div class="prop-readonly-val">${matProps.alpha_e6.toFixed(1)}e-6</div>
+                    </div>
+                    <div class="prop-readonly-box">
+                        <div class="prop-readonly-label">Допуск. [σ]</div>
+                        <div class="prop-readonly-val" style="color:#16a34a;">${matProps.allow_MPa.toFixed(0)} МПа</div>
                     </div>
                 </div>
 
@@ -2072,7 +2538,7 @@ function applySegmentParamsToAll(segId) {
         s.temp = src.temp;
         s.pressure = src.pressure;
         s.fluidRho = src.fluidRho;
-        s.insulThick = src.insulThick;
+        s.insulWeight = src.insulWeight;
     });
     refreshAllUI();
     runFEMSolver();
@@ -2123,7 +2589,7 @@ function getSegmentMaterialProps(seg) {
 }
 
 // ============================================================================
-// ЯДРО 3D-РЕШАТЕЛЯ МКЭ (ПРОСТРАНСТВЕННЫЕ СТЕРЖНИ, 6 DOF НА УЗЕЛ)
+// ЯДРО 3D-РЕШАТЕЛЯ МКЭ (ПРОСТРАНСТВЕННЫЕ СТЕРЖНИ ЭЙЛЕРА-БЕРНУЛЛИ, 6 DOF/УЗЕЛ)
 // ============================================================================
 function runFEMSolver() {
     const N = model.nodes.length;
@@ -2150,7 +2616,7 @@ function runFEMSolver() {
 
         const node1 = model.nodes[idx1];
         const node2 = model.nodes[idx2];
-        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[4];
         const mat = getSegmentMaterialProps(seg);
 
         const Do = spec.Do / 1000.0;
@@ -2161,8 +2627,6 @@ function runFEMSolver() {
 
         const A_steel = (Math.PI / 4) * (Do * Do - (Do - 2 * t_nom) ** 2);
         const A_fluid = (Math.PI / 4) * (Di * Di);
-        const t_ins = (seg.insulThick || 0) / 1000.0;
-        const A_ins = (Math.PI / 4) * ((Do + 2 * t_ins) ** 2 - Do * Do);
 
         const I = (Math.PI / 64) * (Math.pow(Do, 4) - Math.pow(Di, 4));
         const J = 2 * I;
@@ -2173,7 +2637,6 @@ function runFEMSolver() {
         const dz = node2.z - node1.z;
         const L = Math.max(0.01, Math.hypot(dx, dy, dz));
 
-        // Определяем коэффициенты Кармана и интенсификации на концах участка
         const getEndSIF = (node) => {
             const deg = getNodeDegree(node.id);
             if (deg >= 3 || node.fitting === 'tee_st' || node.fitting === 'tee_w') {
@@ -2185,7 +2648,6 @@ function runFEMSolver() {
                 else if (node.fitting === 'bend10') rMult = 1.0;
                 else if (node.fitting === 'bend30') rMult = 3.0;
                 else if (node.fitting === 'auto') {
-                    // Проверяем есть ли перелом оси в узле
                     const inc = model.segments.filter(s => s.n1 === node.id || s.n2 === node.id);
                     if (inc.length === 2) {
                         const a1 = getNodeById(inc[0].n1), b1 = getNodeById(inc[0].n2);
@@ -2214,7 +2676,6 @@ function runFEMSolver() {
         const k_avg = (end1.k + end2.k) / 2.0;
         const I_eff = I / k_avg;
 
-        // Направляющие косинусы стержня
         const lx = dx / L, ly = dy / L, lz = dz / L;
         let mx, my, mz, nx, ny, nz;
         if (Math.abs(lx) < 1e-5 && Math.abs(lz) < 1e-5) {
@@ -2277,7 +2738,6 @@ function runFEMSolver() {
             }
         }
 
-        // Температурное удлинение + распор от внутреннего давления P
         const P_Pa = (seg.pressure || 0) * 1e6;
         const eps_th = mat.alpha * mat.dT;
         const eps_pr = ((1 - 2 * mat.poisson) * P_Pa * Di) / (2 * E * t_eff);
@@ -2294,14 +2754,12 @@ function runFEMSolver() {
             fGlob[i] = s;
         }
 
-        // Вес трубы, продукта и теплоизоляции
         const q_weight = useGravity
-            ? (A_steel * mat.rho + A_fluid * (seg.fluidRho || 0) + A_ins * (seg.insulRho || 120)) * 9.81
+            ? (A_steel * mat.rho + A_fluid * (seg.fluidRho || 0) + (seg.insulWeight || 0)) * 9.81
             : 0;
         fGlob[1] -= (q_weight * L) / 2.0;
         fGlob[7] -= (q_weight * L) / 2.0;
 
-        // Дополнительный сосредоточенный вес задвижки / арматуры в узлах
         if (useGravity && node1.fitting === 'valve') fGlob[1] -= (spec.dn * 1.4) * 9.81;
         if (useGravity && node2.fitting === 'valve') fGlob[7] -= (spec.dn * 1.4) * 9.81;
 
@@ -2326,30 +2784,22 @@ function runFEMSolver() {
     const K_orig = K.map(r => new Float64Array(r));
     const F_orig = new Float64Array(F);
 
-    // Граничные условия опор по ОСТ / ГОСТ
     const constrained = new Set();
     model.nodes.forEach((node, idx) => {
         const b = idx * 6;
         if (node.support === 'anchor') {
             for (let d = 0; d < 6; d++) constrained.add(b + d);
-        } else if (node.support === 'nozzle') {
-            // Упруго-податливый штуцер оборудования (высокая жесткость)
-            for (let d = 0; d < 3; d++) K[b + d][b + d] += 2.5e7;
-            for (let d = 3; d < 6; d++) K[b + d][b + d] += 8.0e6;
         } else if (node.support === 'sliding') {
             constrained.add(b + 1); // Uy = 0
             if (useFriction) {
-                // Линеаризованное сопротивление трения по X и Z
                 K[b][b] += 18000.0;
                 K[b + 2][b + 2] += 18000.0;
             }
         } else if (node.support === 'guide') {
             constrained.add(b + 1); // Uy = 0
             constrained.add(b + 2); // Uz = 0
-        } else if (node.support === 'rod') {
-            constrained.add(b + 1); // Uy = 0
         } else if (node.support === 'spring') {
-            const kSpring = (node.springK || 50) * 1000.0; // перевод кН/м -> Н/м
+            const kSpring = (node.springK || 50) * 1000.0;
             K[b + 1][b + 1] += kSpring;
         }
     });
@@ -2365,7 +2815,6 @@ function runFEMSolver() {
 
     const U = solveGaussian(K, F);
 
-    // Реакции на опорах
     const reactions = [];
     model.nodes.forEach((node, idx) => {
         if (node.support === 'none') return;
@@ -2374,7 +2823,7 @@ function runFEMSolver() {
         for (let d = 0; d < 6; d++) {
             let ku = 0;
             for (let j = 0; j < DOF; j++) ku += K_orig[b + d][j] * U[j];
-            r[d] = (ku - F_orig[b + d]) / 1000.0; // кН и кН·м
+            r[d] = (ku - F_orig[b + d]) / 1000.0;
         }
         reactions.push({
             nodeId: node.id,
@@ -2384,7 +2833,6 @@ function runFEMSolver() {
         });
     });
 
-    // Напряжения по участкам и узлам
     const nodeStresses = model.nodes.map(n => ({
         nodeId: n.id,
         sigma_hoop: 0,
@@ -2500,12 +2948,11 @@ function runFEMSolver() {
         maxStress, maxAllow, allPassed
     };
 
-    // Обновление статусов в UI
     const statusBadge = document.getElementById('overall-gost-status');
     statusBadge.className = allPassed ? 'status-ok' : 'status-fail';
     statusBadge.textContent = allPassed
-        ? `УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО (Макс. ${maxStress.toFixed(1)} МПа)`
-        : `ПЕРЕГРУЗКА ПО НАПРЯЖЕНИЯМ (Макс. ${maxStress.toFixed(1)} МПа)`;
+        ? `ПРОЧНОСТЬ ОБЕСПЕЧЕНА (Макс. ${maxStress.toFixed(1)} МПа)`
+        : `ПРЕВЫШЕНИЕ [σ] (Макс. ${maxStress.toFixed(1)} МПа)`;
 
     document.getElementById('solver-dot').style.background = allPassed ? '#22c55e' : '#ef4444';
     document.getElementById('solver-status-text').textContent =
@@ -2584,13 +3031,14 @@ function renderBottomTables() {
                         <th class="num-col">Изгиб σ<sub>изг</sub> (МПа)</th>
                         <th class="num-col">Эквив. σ<sub>экв</sub> (МПа)</th>
                         <th class="num-col">Допуск. [σ] (МПа)</th>
-                        <th class="num-col">Загрузка</th>
-                        <th>Оценка ГОСТ</th>
+                        <th class="num-col">Запас k<sub>з</sub></th>
+                        <th>Оценка</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${res.segResults.map(s => {
                         const sel = uiState.selectedType === 'segment' && uiState.selectedId === s.segId;
+                        const sf = s.sigma_eq > 0.01 ? (s.allow_MPa / s.sigma_eq) : 99.9;
                         return `
                         <tr class="${sel ? 'row-selected' : ''}" onclick="selectElement('segment', ${s.segId})" style="cursor:pointer;">
                             <td class="mono" style="font-weight:700;">${s.segId}</td>
@@ -2603,8 +3051,8 @@ function renderBottomTables() {
                             <td class="num-col">${s.sigma_bend.toFixed(1)}</td>
                             <td class="num-col" style="font-weight:700; color:${s.passed ? '#0284c7' : '#dc2626'};">${s.sigma_eq.toFixed(1)}</td>
                             <td class="num-col">${s.allow_MPa.toFixed(1)}</td>
-                            <td class="num-col">${s.utilPct.toFixed(1)}%</td>
-                            <td>${s.passed ? '<span class="status-ok">ОКЕЙ</span>' : '<span class="status-fail">ПЕРЕГРУЗ</span>'}</td>
+                            <td class="num-col">${sf.toFixed(2)}</td>
+                            <td>${s.passed ? '<span class="status-ok">НОРМА</span>' : '<span class="status-fail">ПРЕВЫШЕНИЕ</span>'}</td>
                         </tr>`;
                     }).join('')}
                 </tbody>
@@ -2626,7 +3074,7 @@ function renderBottomTables() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${res.reactions.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:16px; color:#64748b;">В расчетной схеме отсутствуют опоры</td></tr>' :
+                    ${res.reactions.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:16px; color:#64748b;">В расчётной схеме отсутствуют опоры</td></tr>' :
                     res.reactions.map(r => {
                         const sel = uiState.selectedType === 'node' && uiState.selectedId === r.nodeId;
                         return `
@@ -2690,7 +3138,7 @@ function renderBottomTables() {
                         <li>Параметр отвода Кармана: <span class="mono">h = (t · R) / rₘ²</span>; податливость <span class="mono">k = 1.65 / h</span></li>
                         <li>Интенсификация изгибных напряжений на отводе: <span class="mono">i = 0.9 / h^(2/3)</span></li>
                         <li>Кольцевые напряжения от давления: <span class="mono">σₖ = P · Dвн / (2 · (t - c) · φ)</span></li>
-                        <li>Эквивалентные напряжения (энергетическая теория): <span class="mono">σэкв = √(σL² - σL·σₖ + σₖ² + 3τ²) ≤ [σ]</span></li>
+                        <li>Эквивалентные напряжения: <span class="mono">σэкв = √(σL² - σL·σₖ + σₖ² + 3τ²) ≤ [σ]</span></li>
                     </ul>
                 </div>
                 <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; padding:10px;">
@@ -2702,7 +3150,7 @@ function renderBottomTables() {
                             <tr><td>Отводы крутоизогнутые</td><td class="mono">ГОСТ 17375-2001, ГОСТ 30753-2001</td></tr>
                             <tr><td>Тройники и заглушки</td><td class="mono">ГОСТ 17376-2001, ГОСТ 17379-2001</td></tr>
                             <tr><td>Опоры скользящие и направл.</td><td class="mono">ОСТ 36-146-88, Серия 4.903-10 вып. 5</td></tr>
-                            <tr><td>Опоры неподвижные (мертвые)</td><td class="mono">Серия 4.903-10 вып. 4</td></tr>
+                            <tr><td>Опоры неподвижные (мёртвые)</td><td class="mono">Серия 4.903-10 вып. 4</td></tr>
                             <tr><td>Пружинные подвески и опоры</td><td class="mono">ОСТ 108.764.01, ОСТ 24.125.109</td></tr>
                         </tbody>
                     </table>
@@ -2726,7 +3174,7 @@ let camTarget = new THREE.Vector3(0, 0.2, 0.8);
 let pointerState = {
     isOrbiting: false,
     isPanning: false,
-    draggingAxis: null, // 'x' | 'y' | 'z' | null
+    draggingAxis: null,
     dragStartNodePos: null,
     dragPlane: new THREE.Plane(),
     dragStartHitPoint: new THREE.Vector3(),
@@ -2741,7 +3189,7 @@ function initThreeJS() {
     const canvas = document.getElementById('three-canvas');
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef2f6);
+    scene.background = new THREE.Color(0xf1f5f9);
 
     camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 250);
     updateCameraTransform();
@@ -2750,7 +3198,6 @@ function initThreeJS() {
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Освещение CAD-сцены
     scene.add(new THREE.AmbientLight(0xffffff, 0.72));
     const dir1 = new THREE.DirectionalLight(0xffffff, 0.75);
     dir1.position.set(18, 28, 20);
@@ -2763,7 +3210,6 @@ function initThreeJS() {
     gridHelper.position.y = -0.35;
     scene.add(gridHelper);
 
-    // Глобальные оси координат в углу сетки
     const axes = new THREE.AxesHelper(2.0);
     axes.position.set(-9, -0.34, -6);
     scene.add(axes);
@@ -2777,7 +3223,6 @@ function initThreeJS() {
     raycaster = new THREE.Raycaster();
     mouse = new THREE.Vector2();
 
-    // События мыши для вращения, клика и перетаскивания Gizmo
     canvas.addEventListener('mousedown', onCanvasMouseDown);
     window.addEventListener('mousemove', onCanvasMouseMove);
     window.addEventListener('mouseup', onCanvasMouseUp);
@@ -2824,7 +3269,6 @@ function toggleGridHelper() {
     if (gridHelper) gridHelper.visible = document.getElementById('chk-grid').checked;
 }
 
-// Обработка нажатия кнопки мыши в 3D
 function onCanvasMouseDown(e) {
     const canvas = document.getElementById('three-canvas');
     const rect = canvas.getBoundingClientRect();
@@ -2839,7 +3283,6 @@ function onCanvasMouseDown(e) {
     if (e.button === 0) {
         raycaster.setFromCamera(mouse, camera);
 
-        // 1. Проверяем клик по стрелкам Gizmo (если выбран узел и режим select)
         if (uiState.toolMode === 'select' && gizmoArrowMeshes.length > 0) {
             const gizmoHits = raycaster.intersectObjects(gizmoArrowMeshes, true);
             if (gizmoHits.length > 0) {
@@ -2852,7 +3295,6 @@ function onCanvasMouseDown(e) {
                         pointerState.draggingAxis = axis;
                         pointerState.dragStartNodePos = new THREE.Vector3(node.x, node.y, node.z);
 
-                        // Настраиваем плоскость перетаскивания, проходящую через узел и обращенную к камере
                         const camDir = new THREE.Vector3();
                         camera.getWorldDirection(camDir);
                         const axisVec = new THREE.Vector3(
@@ -2876,21 +3318,18 @@ function onCanvasMouseDown(e) {
             }
         }
 
-        // Иначе включаем орбитальное вращение камеры
         pointerState.isOrbiting = true;
     } else if (e.button === 2) {
         pointerState.isPanning = true;
     }
 }
 
-// Обработка движения мыши (перетаскивание узла за стрелку X/Y/Z или вращение камеры)
 function onCanvasMouseMove(e) {
     const canvas = document.getElementById('three-canvas');
     const rect = canvas.getBoundingClientRect();
     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-    // 1. Активное перетаскивание узла за ось Gizmo
     if (pointerState.draggingAxis) {
         const node = getNodeById(uiState.selectedId);
         if (!node) return;
@@ -2911,13 +3350,12 @@ function onCanvasMouseMove(e) {
                     `Узел №${node.id} [Ось ${axis.toUpperCase()}] → X: ${node.x.toFixed(2)} м, Y: ${node.y.toFixed(2)} м, Z: ${node.z.toFixed(2)} м`;
                 renderProjectTree();
                 renderInspectorPanel();
-                runFEMSolver(); // Мгновенный пересчет МКЭ при движении узла в 3D!
+                runFEMSolver();
             }
         }
         return;
     }
 
-    // 2. Вращение камеры
     if (pointerState.isOrbiting) {
         const dx = e.clientX - pointerState.prevClientX;
         const dy = e.clientY - pointerState.prevClientY;
@@ -2929,7 +3367,6 @@ function onCanvasMouseMove(e) {
         return;
     }
 
-    // 3. Панорамирование камеры
     if (pointerState.isPanning) {
         const dx = e.clientX - pointerState.prevClientX;
         const dy = e.clientY - pointerState.prevClientY;
@@ -2945,11 +3382,9 @@ function onCanvasMouseMove(e) {
         return;
     }
 
-    // 4. Подсказка при наведении на узлы/участки
     updateHoverTooltip(e.clientX - rect.left, e.clientY - rect.top);
 }
 
-// Отпускание кнопки мыши (завершение drag или обработка клика выбора / разбиения)
 function onCanvasMouseUp(e) {
     const canvas = document.getElementById('three-canvas');
     if (pointerState.draggingAxis) {
@@ -2963,7 +3398,6 @@ function onCanvasMouseUp(e) {
     pointerState.isOrbiting = false;
     pointerState.isPanning = false;
 
-    // Если это был короткий клик (без вращения камеры)
     if (e.button === 0 && moveDist < 5) {
         const rect = canvas.getBoundingClientRect();
         if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
@@ -2972,7 +3406,6 @@ function onCanvasMouseUp(e) {
         mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(mouse, camera);
 
-        // Режим разбиения участка кликом по трубе
         if (uiState.toolMode === 'split') {
             const segHits = raycaster.intersectObjects(segmentHitMeshes);
             if (segHits.length > 0) {
@@ -2992,7 +3425,6 @@ function onCanvasMouseUp(e) {
             }
         }
 
-        // Клик по узлу
         const nodeHits = raycaster.intersectObjects(nodeHitMeshes);
         if (nodeHits.length > 0) {
             const nodeId = nodeHits[0].object.userData.nodeId;
@@ -3000,7 +3432,6 @@ function onCanvasMouseUp(e) {
             return;
         }
 
-        // Клик по участку трубы
         const segHits = raycaster.intersectObjects(segmentHitMeshes);
         if (segHits.length > 0) {
             const segId = segHits[0].object.userData.segId;
@@ -3040,7 +3471,7 @@ function updateHoverTooltip(localX, localY) {
     if (sHits.length > 0) {
         const segId = sHits[0].object.userData.segId;
         const seg = getSegmentById(segId);
-        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[4];
         const sRes = uiState.results?.segResults.find(r => r.segId === segId);
 
         let html = `<div style="font-weight:700; color:#38bdf8;">Участок №${seg.id} (${seg.n1} → ${seg.n2})</div>`;
@@ -3094,7 +3525,6 @@ function createNodeLabelSprite(text, isSelected) {
     return spr;
 }
 
-// Построение 3D-манипулятора (стрелки X — красная, Y — зеленая, Z — синяя) на выбранном узле
 function build3DGizmo(position) {
     while (gizmoGroup.children.length > 0) gizmoGroup.remove(gizmoGroup.children[0]);
     gizmoArrowMeshes = [];
@@ -3128,7 +3558,6 @@ function build3DGizmo(position) {
         cone.position.y = shaftLen + 0.12;
         cone.userData = { axis: cfg.axis };
 
-        // Невидимый утолщенный цилиндр для удобного захвата мышкой
         const hitCyl = new THREE.Mesh(
             new THREE.CylinderGeometry(0.16, 0.16, shaftLen + 0.35, 8),
             new THREE.MeshBasicMaterial({ visible: false })
@@ -3153,7 +3582,6 @@ function render3DScene() {
     const showSupports = document.getElementById('chk-supports').checked;
     const res = uiState.results;
 
-    // Позиции узлов (исходные и деформированные)
     const nodePosMap = new Map();
     const origPosMap = new Map();
 
@@ -3170,20 +3598,18 @@ function render3DScene() {
         }
     });
 
-    // Отрисовка участков труб
     model.segments.forEach(seg => {
         const p1 = nodePosMap.get(seg.n1);
         const p2 = nodePosMap.get(seg.n2);
         if (!p1 || !p2) return;
 
-        // Контур исходной геометрии в режиме деформаций
         if (uiState.visMode === 'deformed') {
             const op1 = origPosMap.get(seg.n1), op2 = origPosMap.get(seg.n2);
             const lineGeom = new THREE.BufferGeometry().setFromPoints([op1, op2]);
             pipeGroup.add(new THREE.Line(lineGeom, new THREE.LineBasicMaterial({ color: 0x94a3b8 })));
         }
 
-        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[6];
+        const spec = PIPE_CATALOG.find(p => p.id === seg.pipeId) || PIPE_CATALOG[4];
         const radius = Math.max(0.055, (spec.Do / 1000.0) * 0.65);
         const dir = new THREE.Vector3().subVectors(p2, p1);
         const len = dir.length();
@@ -3215,11 +3641,10 @@ function render3DScene() {
         segmentHitMeshes.push(mesh);
     });
 
-    // Отрисовка узлов, деталей (тройники, отводы, задвижки) и опор
     model.nodes.forEach((node, idx) => {
         const pt = nodePosMap.get(node.id);
         const incSeg = model.segments.find(s => s.n1 === node.id || s.n2 === node.id);
-        const spec = PIPE_CATALOG.find(p => p.id === (incSeg ? incSeg.pipeId : '219x6.0')) || PIPE_CATALOG[6];
+        const spec = PIPE_CATALOG.find(p => p.id === (incSeg ? incSeg.pipeId : '219x6.0')) || PIPE_CATALOG[4];
         const pipeR = Math.max(0.055, (spec.Do / 1000.0) * 0.65);
 
         const isSelNode = uiState.selectedType === 'node' && uiState.selectedId === node.id;
@@ -3245,7 +3670,6 @@ function render3DScene() {
         pipeGroup.add(nodeMesh);
         nodeHitMeshes.push(nodeMesh);
 
-        // Визуализация задвижки / арматуры
         if (node.fitting === 'valve') {
             const valveGrp = new THREE.Group();
             valveGrp.position.copy(pt);
@@ -3269,12 +3693,11 @@ function render3DScene() {
             pipeGroup.add(valveGrp);
         }
 
-        // Визуализация опоры по ОСТ / ГОСТ
         if (showSupports && node.support !== 'none') {
             const supGrp = new THREE.Group();
             supGrp.position.copy(pt);
 
-            if (node.support === 'anchor' || node.support === 'nozzle') {
+            if (node.support === 'anchor') {
                 const box = new THREE.Mesh(
                     new THREE.BoxGeometry(pipeR * 3.4, pipeR * 3.4, pipeR * 3.4),
                     new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
@@ -3299,22 +3722,18 @@ function render3DScene() {
                     new THREE.MeshStandardMaterial({ color: 0xd97706 })
                 );
                 supGrp.add(ring);
-            } else if (node.support === 'spring' || node.support === 'rod') {
-                const col = node.support === 'spring' ? 0x16a34a : 0x0284c7;
+            } else if (node.support === 'spring') {
                 const rod = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.022, 0.022, 0.85, 8),
-                    new THREE.MeshStandardMaterial({ color: col })
+                    new THREE.MeshStandardMaterial({ color: 0x16a34a })
                 );
                 rod.position.y = 0.45;
-                supGrp.add(rod);
-                if (node.support === 'spring') {
-                    const coil = new THREE.Mesh(
-                        new THREE.CylinderGeometry(pipeR * 0.85, pipeR * 0.85, 0.35, 14),
-                        new THREE.MeshStandardMaterial({ color: col, wireframe: true })
-                    );
-                    coil.position.y = 0.45;
-                    supGrp.add(coil);
-                }
+                const coil = new THREE.Mesh(
+                    new THREE.CylinderGeometry(pipeR * 0.85, pipeR * 0.85, 0.35, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x16a34a, wireframe: true })
+                );
+                coil.position.y = 0.45;
+                supGrp.add(rod, coil);
             }
             pipeGroup.add(supGrp);
         }
@@ -3326,7 +3745,6 @@ function render3DScene() {
         }
     });
 
-    // Отрисовка стрелок X/Y/Z на выбранном узле
     if (uiState.selectedType === 'node') {
         const selPt = nodePosMap.get(uiState.selectedId);
         if (selPt) build3DGizmo(selPt);
@@ -3342,30 +3760,30 @@ function animateLoop() {
 }
 
 // ============================================================================
-// ЭКСПОРТ ИНЖЕНЕРНОГО ОТЧЕТА (.TXT)
+// ЭКСПОРТ ИНЖЕНЕРНОГО ОТЧЁТА (.TXT)
 // ============================================================================
 function generateReportText() {
     const res = uiState.results;
-    if (!res) return 'Расчет еще не выполнен.';
+    if (!res) return 'Расчёт ещё не выполнен.';
     const title = document.getElementById('project-name').value;
     const norm = NORMATIVES[document.getElementById('normative-select').value];
 
     let txt = '';
     txt += '==================================================================================\n';
-    txt += '        РАСЧЕТНО-ПОЯСНИТЕЛЬНАЯ ЗАПИСКА (PIPESTRESS OPEN ВЕБ — МКЭ ТРУБОПРОВОДОВ)\n';
+    txt += '        РАСЧЁТНО-ПОЯСНИТЕЛЬНАЯ ЗАПИСКА (PipeStress Open — Open-Source MIT)\n';
     txt += '==================================================================================\n';
     txt += `Объект проектирования: ${title}\n`;
     txt += `Нормативный документ:  ${norm.fullName}\n`;
-    txt += `Дата и время расчета:  ${new Date().toLocaleString('ru-RU')}\n`;
+    txt += `Дата и время расчёта:  ${new Date().toLocaleString('ru-RU')}\n`;
     txt += `Узлов / Участков:      ${model.nodes.length} / ${model.segments.length}\n`;
-    txt += `Итоговый вердикт:      ${res.allPassed ? 'УСЛОВИЕ ПРОЧНОСТИ ВЫПОЛНЕНО' : 'ВНИМАНИЕ! ОБНАРУЖЕНЫ ПЕРЕГРУЖЕННЫЕ УЧАСТКИ'}\n`;
+    txt += `Итоговый вердикт:      ${res.allPassed ? 'ПРОЧНОСТЬ ОБЕСПЕЧЕНА' : 'ВНИМАНИЕ! ПРЕВЫШЕНИЕ ДОПУСКАЕМЫХ НАПРЯЖЕНИЙ'}\n`;
     txt += '==================================================================================\n\n';
 
     txt += '1. РЕЗУЛЬТАТЫ ПРОВЕРКИ ПРОЧНОСТИ УЧАСТКОВ ТРУБОПРОВОДА:\n';
     txt += 'Уч. | Узлы    | Труба      | Коэф.i | σ_кольц | σ_прод  | σ_изг   | σ_экв   | [σ]     | Статус\n';
     txt += '-------------------------------------------------------------------------------------------------\n';
     res.segResults.forEach(s => {
-        txt += `${String(s.segId).padEnd(3)} | ${(`${s.n1}->${s.n2}`).padEnd(7)} | ${s.pipeLabel.padEnd(10)} | ${s.sifMax.toFixed(2).padEnd(6)} | ${s.sigma_hoop.toFixed(1).padStart(7)} | ${s.sigma_L1.toFixed(1).padStart(7)} | ${s.sigma_bend.toFixed(1).padStart(7)} | ${s.sigma_eq.toFixed(1).padStart(7)} | ${s.allow_MPa.toFixed(1).padStart(7)} | ${s.passed ? 'ОКЕЙ' : 'ПЕРЕГРУЗ'}\n`;
+        txt += `${String(s.segId).padEnd(3)} | ${(`${s.n1}->${s.n2}`).padEnd(7)} | ${s.pipeLabel.padEnd(10)} | ${s.sifMax.toFixed(2).padEnd(6)} | ${s.sigma_hoop.toFixed(1).padStart(7)} | ${s.sigma_L1.toFixed(1).padStart(7)} | ${s.sigma_bend.toFixed(1).padStart(7)} | ${s.sigma_eq.toFixed(1).padStart(7)} | ${s.allow_MPa.toFixed(1).padStart(7)} | ${s.passed ? 'НОРМА' : 'ПРЕВЫШ.'}\n`;
     });
 
     txt += '\n2. НАГРУЗКИ НА ОПОРЫ И ШТУЦЕРЫ ОБОРУДОВАНИЯ:\n';
@@ -3381,6 +3799,13 @@ function generateReportText() {
     res.displacements.forEach(d => {
         txt += `${String(d.nodeId).padEnd(4)} | ${d.dx.toFixed(2).padStart(9)} | ${d.dy.toFixed(2).padStart(9)} | ${d.dz.toFixed(2).padStart(9)} | ${d.total.toFixed(2).padStart(16)}\n`;
     });
+
+    txt += '\n----------------------------------------------------------------------------------\n';
+    txt += 'ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ (DISCLAIMER — MIT LICENSE):\n';
+    txt += 'Расчёт выполнен в свободной программе PipeStress Open (Open-Source MIT). Программа\n';
+    txt += 'предназначена для предварительной оценки НДС и инженерных прикидок. При\n';
+    txt += 'проектировании опасных производственных объектов результаты подлежат обязательной\n';
+    txt += 'проверке сертифицированным расчётным комплексом.\n';
 
     return txt;
 }
@@ -3399,7 +3824,7 @@ function downloadReportTxt() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Отчет_PIPESTRESS_OPEN.txt';
+    a.download = 'Report_PipeStress_Open.txt';
     a.click();
     URL.revokeObjectURL(url);
 }
@@ -3419,6 +3844,7 @@ window.onload = function() {
 
     initThreeJS();
     loadPreset('u_loop');
+    initOnboarding();
 };
 </script>
 </body>
