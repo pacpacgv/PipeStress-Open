@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СТАРТ-ПРОФ Веб — САПР расчета трубопроводов на прочность и жесткость</title>
+    <title>PIPESTRESS OPEN</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -742,7 +742,7 @@
     <header class="app-header">
         <div class="title-bar">
             <div class="brand-box">
-                <span class="brand-logo">СТАРТ-ПРОФ</span>
+                <span class="brand-logo">PIPESTRESS OPEN</span>
                 <span style="font-weight: 600;">САПР расчета трубопроводов на прочность и жесткость (МКЭ)</span>
                 <span id="normative-title-badge" style="background:#334155; padding:2px 7px; border-radius:3px; font-size:11px; color:#38bdf8;">ГОСТ 32388-2013</span>
             </div>
@@ -1143,7 +1143,7 @@
     <div class="modal-backdrop" id="report-modal">
         <div class="modal-window">
             <div class="modal-header">
-                <span><i class="fa-solid fa-file-contract" style="color:#0284c7; margin-right:6px;"></i>Расчетно-пояснительная записка (СТАРТ-ПРОФ)</span>
+                <span><i class="fa-solid fa-file-contract" style="color:#0284c7; margin-right:6px;"></i>Расчетно-пояснительная записка (PIPESTRESS OPENФ)</span>
                 <div style="display:flex; gap:6px;">
                     <button class="tool-btn-sm active" onclick="downloadReportTxt()"><i class="fa-solid fa-download"></i> Скачать .TXT</button>
                     <button class="tool-btn-sm" onclick="closeReportModal()">Закрыть</button>
@@ -1158,7 +1158,7 @@
 <script>
 /**
  * ============================================================================
- * СТАРТ-ПРОФ ВЕБ — ПОЛНОФУНКЦИОНАЛЬНЫЙ САПР ТРУБОПРОВОДОВ (МКЭ + 3D-РЕДАКТОР)
+ * PIPESTRESS OPEN ВЕБ — ПОЛНОФУНКЦИОНАЛЬНЫЙ САПР ТРУБОПРОВОДОВ (МКЭ + 3D-РЕДАКТОР)
  * ============================================================================
  */
 
@@ -1452,7 +1452,7 @@ function createDefaultSegment(id, n1, n2, branch, pipeId, matKey, temp, pressure
 // ============================================================================
 function saveProjectJson() {
     const payload = {
-        software: 'START-PROF-WEB',
+        software: 'PIPESTRESS OPENF-WEB',
         version: '5.0',
         projectName: document.getElementById('project-name').value,
         normative: document.getElementById('normative-select').value,
@@ -3352,7 +3352,7 @@ function generateReportText() {
 
     let txt = '';
     txt += '==================================================================================\n';
-    txt += '        РАСЧЕТНО-ПОЯСНИТЕЛЬНАЯ ЗАПИСКА (СТАРТ-ПРОФ ВЕБ — МКЭ ТРУБОПРОВОДОВ)\n';
+    txt += '        РАСЧЕТНО-ПОЯСНИТЕЛЬНАЯ ЗАПИСКА (PIPESTRESS OPEN ВЕБ — МКЭ ТРУБОПРОВОДОВ)\n';
     txt += '==================================================================================\n';
     txt += `Объект проектирования: ${title}\n`;
     txt += `Нормативный документ:  ${norm.fullName}\n`;
@@ -3399,7 +3399,7 @@ function downloadReportTxt() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Отчет_СТАРТ_ПРОФ.txt';
+    a.download = 'Отчет_PIPESTRESS_OPEN.txt';
     a.click();
     URL.revokeObjectURL(url);
 }
